@@ -563,7 +563,7 @@ test('connect onboarding creates an Accounts v2 merchant and returns the Stripe 
   if(target.includes('/rest/v1/profiles?')&&!options.method)return Response.json([{id:'user1',is_pro:true,stripe_connect_account_id:''}]);
   if(target==='https://api.stripe.com/v2/core/accounts'){assert.equal(options.headers['Stripe-Version'],'2026-11-18.preview');accountBody=JSON.parse(options.body);return Response.json({id:'acct_new123'});}
   if(target.includes('/rest/v1/profiles?')&&options.method==='PATCH'){saved.push(JSON.parse(options.body));return new Response(null,{status:204});}
-  if(target==='https://api.stripe.com/v2/core/account_links'){const linkBody=JSON.parse(options.body);assert.deepEqual(linkBody.use_case.account_onboarding.configurations,['merchant']);return Response.json({url:'https://connect.stripe.com/setup/s'});}
+  if(target==='https://api.stripe.com/v2/core/account_links'){const linkBody=JSON.parse(options.body);assert.equal(linkBody.use_case.account_onboarding.configurations,undefined);assert.equal(linkBody.use_case.account_onboarding.collection_options.fields,'eventually_due');return Response.json({url:'https://connect.stripe.com/setup/s'});}
   assert.fail(`Unexpected ${target}`);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/connect-onboarding',{country:'US'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
