@@ -1,6 +1,7 @@
 import { json, requireProUser, readJson } from './pro-access.js';
 
 const COUNTRIES = new Set(['US', 'CA', 'GB', 'AU', 'NZ', 'IE', 'FR', 'ES', 'PT', 'BR', 'MX', 'NG', 'ZA', 'DE', 'NL']);
+const STRIPE_VERSION = '2026-11-18.preview';
 
 function stripeFailure(body, fallback) {
   const message = String(body?.error?.message || '').replace(/\s+/g, ' ').trim();
@@ -27,20 +28,22 @@ export async function onConnectOnboarding(request, env) {
   const [existing] = await existingResponse.json();
   let accountId = String(existing?.stripe_connect_account_id || '').trim();
 
+  const secret = env.STRIPE_SECRET_KEY.trim();
+  const origin = new URL(request.url).origin;
+  let createdNow = false;
   if (!accountId) {
-    const form = new URLSearchParams({
-      country,
-      'controller[fees][payer]': 'application',
-      'controller[losses][payments]': 'application',
-      'controller[stripe_dashboard][type]': 'express',
-      'capabilities[card_payments][requested]': 'true',
-      'capabilities[transfers][requested]': 'true'
-    });
-    if (access.user.email) form.set('email', access.user.email);
-    const created = await fetch('https://api.stripe.com/v1/accounts', {
+    const accountBody = {
+      dashboard: 'express',
+      identity: { country: country.toLowerCase() },
+      configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+      defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
+      include: ['configuration.merchant', 'defaults']
+    };
+    if (access.user.email) accountBody.contact_email = access.user.email;
+    const created = await fetch('https://api.stripe.com/v2/core/accounts', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: form
+      headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json', 'Stripe-Version': STRIPE_VERSION },
+      body: JSON.stringify(accountBody)
     });
     const account = await readJson(created);
     if (!created.ok || !/^acct_[A-Za-z0-9]+$/.test(account?.id || '')) {
@@ -48,6 +51,7 @@ export async function onConnectOnboarding(request, env) {
       return json({ error: stripeFailure(account, 'Stripe could not start the payout account.') }, 502);
     }
     accountId = account.id;
+    createdNow = true;
     const save = await fetch(`${access.base}/rest/v1/profiles?id=eq.${encodeURIComponent(access.user.id)}`, {
       method: 'PATCH',
       headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
@@ -56,19 +60,38 @@ export async function onConnectOnboarding(request, env) {
     if (!save.ok) return json({ error: 'Stripe account was created but could not be saved. Retry before creating another.' }, 502);
   }
 
-  const origin = new URL(request.url).origin;
-  const linkForm = new URLSearchParams({
+  const linkBody = {
     account: accountId,
-    refresh_url: `${origin}/?payout=refresh`,
-    return_url: `${origin}/?payout=return`,
-    type: 'account_onboarding'
-  });
-  const linkResponse = await fetch('https://api.stripe.com/v1/account_links', {
+    use_case: {
+      type: 'account_onboarding',
+      account_onboarding: {
+        collection_options: { fields: 'eventually_due' },
+        refresh_url: `${origin}/?payout=refresh`,
+        return_url: `${origin}/?payout=return`
+      }
+    }
+  };
+  const linkResponse = await fetch('https://api.stripe.com/v2/core/account_links', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: linkForm
+    headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json', 'Stripe-Version': STRIPE_VERSION },
+    body: JSON.stringify(linkBody)
   });
-  const link = await readJson(linkResponse);
+  let link = await readJson(linkResponse);
+  if ((!linkResponse.ok || !link?.url) && !createdNow) {
+    const legacy = await fetch('https://api.stripe.com/v1/account_links', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        account: accountId,
+        refresh_url: `${origin}/?payout=refresh`,
+        return_url: `${origin}/?payout=return`,
+        type: 'account_onboarding'
+      })
+    });
+    link = await readJson(legacy);
+    if (!legacy.ok || !link?.url) return json({ error: stripeFailure(link, 'Stripe could not open payout setup.') }, 502);
+    return json({ url: link.url });
+  }
   if (!linkResponse.ok || !link?.url) return json({ error: stripeFailure(link, 'Stripe could not open payout setup.') }, 502);
   return json({ url: link.url });
 }

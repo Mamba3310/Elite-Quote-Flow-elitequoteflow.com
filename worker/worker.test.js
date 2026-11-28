@@ -428,13 +428,13 @@ test('deposit endpoint authenticates Pro user, checks ownership, calculates mino
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
   if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme',stripe_connect_account_id:'acct_owner123'}]);
   if(target.includes('/rest/v1/quotes?')&&!options.method)return Response.json([{id,public_token:id,service:'Repair',amount:120,currency:'USD',deposit_percent:25,status:'sent',deposit_paid_at:null}]);
-  if(target==='https://api.stripe.com/v1/checkout/sessions'){assert.match(options.headers['Idempotency-Key'],/^eqf-deposit-/);stripeForm=new URLSearchParams(options.body);return Response.json({id:'cs_123',url:'https://checkout.stripe.com/session'});}
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){assert.match(options.headers['Idempotency-Key'],/^eqf-deposit-/);assert.equal(options.headers['Stripe-Account'],'acct_owner123');stripeForm=new URLSearchParams(options.body);return Response.json({id:'cs_123',url:'https://checkout.stripe.com/session'});}
   if(target.includes('/rest/v1/quotes?id=eq.')&&options.method==='PATCH'){saved=JSON.parse(options.body);return new Response(null,{status:204});}
   assert.fail(`Unexpected upstream request ${target}`);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/deposit-checkout',{quoteId:id,publicToken:id},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/session');
  });
- assert.equal(stripeForm.get('line_items[0][price_data][unit_amount]'),'3000');assert.equal(stripeForm.get('metadata[supabase_user_id]'),'user1');assert.equal(stripeForm.get('payment_intent_data[on_behalf_of]'),'acct_owner123');assert.equal(stripeForm.get('payment_intent_data[transfer_data][destination]'),'acct_owner123');assert.equal(saved.stripe_checkout_session_id,'cs_123');assert.equal(stripeForm ? true : false,true);
+ assert.equal(stripeForm.get('line_items[0][price_data][unit_amount]'),'3000');assert.equal(stripeForm.get('metadata[supabase_user_id]'),'user1');assert.equal(stripeForm.get('payment_intent_data[on_behalf_of]'),null);assert.equal(stripeForm.get('payment_intent_data[transfer_data][destination]'),null);assert.equal(saved.stripe_checkout_session_id,'cs_123');assert.equal(stripeForm ? true : false,true);
 });
 
 test('deposit endpoint refuses unauthenticated callers, free users, and mismatched public tokens',async()=>{
@@ -521,7 +521,7 @@ test('invoice checkout and send-quote-email require Pro and create Stripe or Res
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
   if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme',full_name:'Alex Owner',stripe_connect_account_id:'acct_owner123'}]);
   if(target.includes('/rest/v1/quotes?'))return Response.json([{id,customer:'Casey',email:'casey@example.com',service:'Repair',amount:200,currency:'USD',status:'won',invoice_status:'unpaid',deposit_percent:25,deposit_paid_at:'2025-01-01T00:00:00Z',public_token:id}]);
-  if(target==='https://api.stripe.com/v1/checkout/sessions'){invoiceForm=new URLSearchParams(options.body);return Response.json({id:'cs_inv',url:'https://checkout.stripe.com/invoice'});}
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){assert.equal(options.headers['Stripe-Account'],'acct_owner123');invoiceForm=new URLSearchParams(options.body);return Response.json({id:'cs_inv',url:'https://checkout.stripe.com/invoice'});}
   if(target==='https://api.resend.com/emails'){sentFrom=JSON.parse(options.body).from;return Response.json({id:'email_1'});}
   if(target.includes('/rest/v1/quotes?id=eq.'))return new Response(null,{status:204});
   assert.fail(`Unexpected ${target}`);
@@ -533,7 +533,7 @@ test('invoice checkout and send-quote-email require Pro and create Stripe or Res
   assert.equal(email.status,200);assert.equal(body.sent,true);assert.equal(body.from,'Acme <acme@example.com>');
  });
  assert.equal(sentFrom,'Acme <acme@example.com>');
- assert.equal(invoiceForm.get('payment_intent_data[transfer_data][destination]'),'acct_owner123');
+ assert.equal(invoiceForm.get('payment_intent_data[transfer_data][destination]'),null);
 });
 
 test('deposit checkout refuses to charge the platform when payouts are not connected',async()=>{
@@ -554,16 +554,16 @@ test('deposit checkout refuses to charge the platform when payouts are not conne
  assert.equal(stripeCalled,false);
 });
 
-test('connect onboarding creates an Express account and returns the Stripe link',async()=>{
+test('connect onboarding creates an Accounts v2 merchant and returns the Stripe link',async()=>{
  const saved=[];
- let accountForm;
+ let accountBody;
  await withMockedFetch(async(url,options={})=>{
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
   if(target.includes('/rest/v1/profiles?')&&!options.method)return Response.json([{id:'user1',is_pro:true,stripe_connect_account_id:''}]);
-  if(target==='https://api.stripe.com/v1/accounts'){accountForm=new URLSearchParams(options.body);return Response.json({id:'acct_new123'});}
+  if(target==='https://api.stripe.com/v2/core/accounts'){assert.equal(options.headers['Stripe-Version'],'2026-11-18.preview');accountBody=JSON.parse(options.body);return Response.json({id:'acct_new123'});}
   if(target.includes('/rest/v1/profiles?')&&options.method==='PATCH'){saved.push(JSON.parse(options.body));return new Response(null,{status:204});}
-  if(target==='https://api.stripe.com/v1/account_links')return Response.json({url:'https://connect.stripe.com/setup/s'});
+  if(target==='https://api.stripe.com/v2/core/account_links')return Response.json({url:'https://connect.stripe.com/setup/s'});
   assert.fail(`Unexpected ${target}`);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/connect-onboarding',{country:'US'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
@@ -571,10 +571,12 @@ test('connect onboarding creates an Express account and returns the Stripe link'
   assert.equal((await response.json()).url,'https://connect.stripe.com/setup/s');
  });
  assert.equal(saved[0].stripe_connect_account_id,'acct_new123');
- assert.equal(accountForm.get('type'),null);
- assert.equal(accountForm.get('controller[fees][payer]'),'application');
- assert.equal(accountForm.get('controller[losses][payments]'),'application');
- assert.equal(accountForm.get('controller[stripe_dashboard][type]'),'express');
+ assert.equal(accountBody.dashboard,'express');
+ assert.equal(accountBody.identity.country,'us');
+ assert.equal(accountBody.defaults.responsibilities.fees_collector,'stripe');
+ assert.equal(accountBody.defaults.responsibilities.losses_collector,'stripe');
+ assert.equal(accountBody.configuration.merchant.capabilities.card_payments.requested,true);
+ assert.equal(accountBody.contact_email,'owner@example.com');
 });
 
 test('connect onboarding shows Stripe’s reason when account creation is rejected',async()=>{
@@ -582,7 +584,7 @@ test('connect onboarding shows Stripe’s reason when account creation is reject
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
   if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,stripe_connect_account_id:''}]);
-  if(target==='https://api.stripe.com/v1/accounts')return Response.json({error:{message:'Please review the responsibilities of managing losses for connected accounts.'}},{status:400});
+  if(target==='https://api.stripe.com/v2/core/accounts')return Response.json({error:{message:'Please review the responsibilities of managing losses for connected accounts.'}},{status:400});
   assert.fail(`Unexpected ${target}`);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/connect-onboarding',{country:'US'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);

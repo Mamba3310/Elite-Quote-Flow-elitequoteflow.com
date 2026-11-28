@@ -1,5 +1,5 @@
 import { json, requireProUser, readJson } from './pro-access.js';
-import { payoutDestinationFields, requirePayoutAccount } from './payout-account.js';
+import { directChargeHeaders, requirePayoutAccount } from './payout-account.js';
 
 export async function onInvoiceCheckout(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
@@ -60,8 +60,7 @@ async function createInvoiceSession(request, env, access, quote) {
     'line_items[0][price_data][product_data][name]': `Invoice balance: ${quote.service}`,
     'metadata[quote_id]': quote.id,
     'metadata[supabase_user_id]': access.user.id,
-    'metadata[payment_type]': 'invoice_balance',
-    ...payoutDestinationFields(payout.id)
+    'metadata[payment_type]': 'invoice_balance'
   });
   if (quote.email) form.set('customer_email', quote.email);
   const idempotencyKey = `eqf-invoice-${quote.id}-${balance}`;
@@ -70,7 +69,8 @@ async function createInvoiceSession(request, env, access, quote) {
     headers: {
       Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Idempotency-Key': idempotencyKey
+      'Idempotency-Key': idempotencyKey,
+      ...directChargeHeaders(payout.id)
     },
     body: form
   });
