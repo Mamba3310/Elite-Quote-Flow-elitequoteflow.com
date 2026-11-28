@@ -114,8 +114,20 @@ export default {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       return createPortalSession({ request, env });
     }
-    const publicQuoteMatch = url.pathname.match(/^\/q\/([^/]+)(?:\/booking)?$/);
-    if (publicQuoteMatch) return onPublicQuoteRequest(request, env, publicQuoteMatch[1]);
+    if (url.pathname === '/sample' || url.pathname === '/demo') {
+      return Response.redirect(new URL('/q/sample', url.origin).toString(), 302);
+    }
+    if (url.pathname === '/privacy' || url.pathname === '/terms') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
+      const assetResponse = await env.ASSETS.fetch(new Request(new URL(`${url.pathname}.html`, url.origin), { method: 'GET', headers: request.headers }));
+      const headers = new Headers(assetResponse.headers);
+      for (const [name, value] of Object.entries(secureHeaders)) headers.set(name, value);
+      headers.set('Cache-Control', 'public, max-age=300');
+      headers.set('Content-Type', 'text/html; charset=utf-8');
+      return new Response(request.method === 'HEAD' ? null : assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
+    }
+    const publicQuoteMatch = url.pathname.match(/^\/q\/([^/]+)(?:\/(booking|pdf))?$/);
+    if (publicQuoteMatch) return onPublicQuoteRequest(request, env, publicQuoteMatch[1], publicQuoteMatch[2] || '');
     if (url.pathname === '/api/stripe-webhook') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       return receiveStripeWebhook({ request, env });
