@@ -2,11 +2,8 @@ import { json } from './pro-access.js';
 
 const ACCOUNT_ID = /^acct_[A-Za-z0-9]+$/;
 
-export function payoutDestinationFields(accountId) {
-  return {
-    'payment_intent_data[on_behalf_of]': accountId,
-    'payment_intent_data[transfer_data][destination]': accountId
-  };
+export function directChargeHeaders(accountId) {
+  return { 'Stripe-Account': accountId };
 }
 
 export async function requirePayoutAccount(access, env) {

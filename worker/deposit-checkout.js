@@ -1,5 +1,5 @@
 import { json, requireProUser, readJson } from './pro-access.js';
-import { payoutDestinationFields, requirePayoutAccount } from './payout-account.js';
+import { directChargeHeaders, requirePayoutAccount } from './payout-account.js';
 
 export async function onDepositCheckout(request, env) {
   if (!env.STRIPE_SECRET_KEY?.trim()) return json({ error: 'Deposit checkout is not configured.' }, 503);
@@ -37,8 +37,7 @@ export async function onDepositCheckout(request, env) {
     'line_items[0][price_data][product_data][name]': `Deposit: ${quote.service}`,
     'metadata[quote_id]': quote.id,
     'metadata[supabase_user_id]': access.user.id,
-    'metadata[payment_type]': 'deposit',
-    ...payoutDestinationFields(payout.id)
+    'metadata[payment_type]': 'deposit'
   });
   if (quote.email) form.set('customer_email', quote.email);
   const idempotencyKey = `eqf-deposit-${quote.id}-${amount}-${encodeURIComponent(payload.publicToken)}`;
@@ -47,7 +46,8 @@ export async function onDepositCheckout(request, env) {
     headers: {
       Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Idempotency-Key': idempotencyKey
+      'Idempotency-Key': idempotencyKey,
+      ...directChargeHeaders(payout.id)
     },
     body: form
   });
