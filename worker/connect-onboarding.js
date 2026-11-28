@@ -65,6 +65,7 @@ export async function onConnectOnboarding(request, env) {
     use_case: {
       type: 'account_onboarding',
       account_onboarding: {
+        configurations: ['merchant'],
         collection_options: { fields: 'eventually_due' },
         refresh_url: `${origin}/?payout=refresh`,
         return_url: `${origin}/?payout=return`
@@ -77,7 +78,7 @@ export async function onConnectOnboarding(request, env) {
     body: JSON.stringify(linkBody)
   });
   let link = await readJson(linkResponse);
-  if ((!linkResponse.ok || !link?.url) && !createdNow) {
+  if (linkResponse.status === 404 && !createdNow) {
     const legacy = await fetch('https://api.stripe.com/v1/account_links', {
       method: 'POST',
       headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/x-www-form-urlencoded' },
