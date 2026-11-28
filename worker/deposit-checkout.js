@@ -1,4 +1,5 @@
 import { json, requireProUser, readJson } from './pro-access.js';
+import { directChargeHeaders, requirePayoutAccount } from './payout-account.js';
 
 export async function onDepositCheckout(request, env) {
   if (!env.STRIPE_SECRET_KEY?.trim()) return json({ error: 'Deposit checkout is not configured.' }, 503);
@@ -22,6 +23,8 @@ export async function onDepositCheckout(request, env) {
   catch { return json({ error: 'Quote currency is not supported by Stripe.' }, 400); }
   const amount = Math.round(Number(quote.amount) * Number(quote.deposit_percent) / 100 * (10 ** fractionDigits));
   if (!Number.isSafeInteger(amount) || amount <= 0) return json({ error: 'Deposit amount is invalid.' }, 400);
+  const payout = await requirePayoutAccount(access, env);
+  if (payout.error) return payout.error;
 
   const origin = new URL(request.url).origin;
   const form = new URLSearchParams({
@@ -43,7 +46,8 @@ export async function onDepositCheckout(request, env) {
     headers: {
       Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Idempotency-Key': idempotencyKey
+      'Idempotency-Key': idempotencyKey,
+      ...directChargeHeaders(payout.id)
     },
     body: form
   });

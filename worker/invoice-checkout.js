@@ -1,4 +1,5 @@
 import { json, requireProUser, readJson } from './pro-access.js';
+import { directChargeHeaders, requirePayoutAccount } from './payout-account.js';
 
 export async function onInvoiceCheckout(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
@@ -45,6 +46,8 @@ async function createInvoiceSession(request, env, access, quote) {
   const depositPaid = quote.deposit_paid_at ? total * depositFraction : 0;
   const balance = Math.max(0, Math.round((total - depositPaid) * (10 ** fractionDigits)));
   if (!Number.isSafeInteger(balance) || balance <= 0) return json({ error: 'There is no remaining balance to collect.' }, 400);
+  const payout = await requirePayoutAccount(access, env);
+  if (payout.error) return payout.error;
 
   const origin = new URL(request.url).origin;
   const form = new URLSearchParams({
@@ -66,7 +69,8 @@ async function createInvoiceSession(request, env, access, quote) {
     headers: {
       Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Idempotency-Key': idempotencyKey
+      'Idempotency-Key': idempotencyKey,
+      ...directChargeHeaders(payout.id)
     },
     body: form
   });

@@ -4,24 +4,53 @@
   const STORAGE_KEY = 'quoteflow.quotes.v1';
   const CALCULATOR_CURRENCY_KEY = 'calculator-currency';
   const VISITOR_CURRENCY_KEY = 'quoteflow.visitor-currency';
-  const FREE_OPEN_QUOTE_LIMIT = 2;
-  const FREE_LINE_ITEM_LIMIT = 1;
+  const FREE_MONTHLY_QUOTE_LIMIT = 5;
+
   const PRO_LINE_ITEM_LIMIT = 20;
   const SUPABASE_CONFIG = window.QUOTEFlow_SUPABASE_CONFIG;
-  const CURRENCIES = ['USD', 'EUR', 'GBP', 'NGN', 'CAD', 'AUD', 'NZD', 'CHF', 'JPY', 'CNY', 'INR', 'MXN', 'BRL', 'ZAR', 'SGD', 'HKD', 'SEK', 'NOK', 'DKK', 'PLN'];
+  const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'JPY', 'CNY', 'INR', 'MXN', 'BRL', 'ZAR', 'SGD', 'HKD', 'SEK', 'NOK', 'DKK', 'PLN'];
   const isPro = () => Boolean(profile.isPro);
   const openQuoteCount = () => quotes.filter(quote => quote.status === 'sent').length;
-  const lineItemLimit = () => (isPro() ? PRO_LINE_ITEM_LIMIT : FREE_LINE_ITEM_LIMIT);
+  const monthlyQuoteCount = () => {
+    const now = new Date();
+    return quotes.filter(quote => {
+      const created = new Date(quote.createdAt || 0);
+      return Number.isFinite(created.getTime()) && created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
+    }).length;
+  };
+  const lineItemLimit = () => PRO_LINE_ITEM_LIMIT;
   const requirePro = (feature) => {
     if (isPro()) return true;
-    showToast(`${feature} is included with Pro. Upgrade from your Pro Desk to unlock it.`, 6000);
+    showToast(`${feature} is included with Pro. Upgrade from your Pro Desk to unlock it.`, 14000, {
+      upgrade: true,
+      action: {
+        label: 'View Pro plans',
+        onClick: () => $('#upgrade-strip')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    });
     $('#upgrade-strip')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return false;
   };
-  const currencyOptions = CURRENCIES.map(code => `<option value="${code}">${code}</option>`).join('');
+  const CURRENCY_SIGNS = { USD: '$', EUR: '€', GBP: '£', CAD: 'CA$', AUD: 'A$', NZD: 'NZ$', CHF: 'Fr', JPY: '¥', CNY: '¥', INR: '₹', MXN: 'MX$', BRL: 'R$', ZAR: 'R', SGD: 'S$', HKD: 'HK$', SEK: 'kr', NOK: 'kr', DKK: 'kr', PLN: 'zł' };
+  const currencyOptions = CURRENCIES.map(code => `<option value="${code}">${code} ${CURRENCY_SIGNS[code]}</option>`).join('');
+  function isCurrencyCode(code) {
+    if (typeof code !== 'string' || !/^[A-Z]{3}$/.test(code)) return false;
+    try { new Intl.NumberFormat(undefined, { style: 'currency', currency: code }); return true; }
+    catch { return false; }
+  }
+  function currencySign(code) {
+    const currency = isCurrencyCode(code) ? code : 'USD';
+    return CURRENCY_SIGNS[currency] || currency;
+  }
+  function currencyFractionDigits(code) {
+    const currency = CURRENCIES.includes(code) ? code : 'USD';
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+  }
   function formatMoney(amount, currency = 'USD') {
-    const code = CURRENCIES.includes(currency) ? currency : 'USD';
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code, maximumFractionDigits: 2 }).format(Number(amount) || 0);
+    const code = isCurrencyCode(currency) ? currency : 'USD';
+    const digits = currencyFractionDigits(code);
+    const number = new Intl.NumberFormat(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(amount) || 0);
+    return `${currencySign(code)}${number}`;
   }
   function quoteItemLabels(quote) {
     const labels = (quote.lineItems || []).map(item => String(item.description || '').trim()).filter(Boolean).slice(0, 8);
@@ -65,8 +94,7 @@
         const label = document.createElement('small');
         label.textContent = code;
         const figure = document.createElement('b');
-        const whole = Math.abs(amount - Math.round(amount)) < 0.001;
-        figure.textContent = new Intl.NumberFormat(undefined, { style: 'currency', currency: code, maximumFractionDigits: whole ? 0 : 2 }).format(amount);
+        figure.textContent = formatMoney(amount, code);
         line.append(label, figure);
         element.append(line);
       });
@@ -212,10 +240,34 @@
   }
   function updateGreeting() {
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const t = window.eqfTranslate || (value => value);
+    const greeting = hour < 12 ? t('Good morning') : hour < 17 ? t('Good afternoon') : t('Good evening');
     const name = greetingName();
     $('#greeting-text').textContent = name ? `${greeting}, ${name}` : greeting;
   }
+  const ASSISTANTS = {
+    en: { name: 'Stacey', image: 'assistant-stacey.webp', ask: 'Ask Stacey', greet: 'Hi, I’m Stacey. Here’s what I can do:', nudge: 'I’m Stacey. I can walk you through it.' },
+    fr: { name: 'Camille', image: 'assistant-camille.webp', ask: 'Demander à Camille', greet: 'Bonjour, je suis Camille. Voici ce que je peux faire :', nudge: 'Je suis Camille. Je peux vous guider.' },
+    es: { name: 'Lucía', image: 'assistant-lucia.webp', ask: 'Preguntar a Lucía', greet: 'Hola, soy Lucía. Esto es lo que puedo hacer:', nudge: 'Soy Lucía. Puedo guiarle.' },
+    pt: { name: 'Beatriz', image: 'assistant-beatriz.webp', ask: 'Falar com a Beatriz', greet: 'Olá, eu sou a Beatriz. Veja o que posso fazer:', nudge: 'Eu sou a Beatriz. Posso orientar você.' },
+    zh: { name: 'Mei', image: 'assistant-mei.webp', ask: '询问 Mei', greet: '你好，我是 Mei。我可以做这些：', nudge: '我是 Mei。我可以带你了解。' },
+
+  };
+  function applyAssistant() {
+    const code = (document.documentElement.lang || 'en').slice(0, 2);
+    const assistant = ASSISTANTS[code] || ASSISTANTS.en;
+    document.querySelectorAll('.ai-avatar img').forEach(img => { img.src = assistant.image; });
+    document.querySelectorAll('[data-assistant="name"]').forEach(node => { node.textContent = assistant.name; });
+    document.querySelectorAll('[data-assistant="greet"]').forEach(node => { node.textContent = assistant.greet; });
+    document.querySelectorAll('[data-assistant="nudge"]').forEach(node => { node.textContent = assistant.nudge; });
+    document.querySelectorAll('[data-assistant="label"]').forEach(node => { node.setAttribute('aria-label', assistant.name); });
+    document.querySelectorAll('[data-assistant="ask"]').forEach(node => {
+      const arrow = node.querySelector('span');
+      node.textContent = assistant.ask + (arrow ? ' ' : '');
+      if (arrow) node.append(arrow);
+    });
+  }
+  window.eqfOnLanguage = () => { updateGreeting(); applyAssistant(); };
   function updateDeskIntro(openQuotes, dueQuotes) {
     const subtitle = $('#welcome-subtitle');
     if (!subtitle) return;
@@ -257,14 +309,53 @@
     $('#branded-email-dialog').showModal();
   }
 
+  const BULK_MESSAGE_LIMIT = 25;
   let messageDraft = null;
+  function customerRecipients() {
+    const people = new Map();
+    for (const quote of quotes) {
+      const email = String(quote.email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || people.has(email)) continue;
+      people.set(email, { email, name: String(quote.customer || '').trim() });
+    }
+    return [...people.values()];
+  }
+  function renderBulkList() {
+    const list = $('#message-bulk-list');
+    if (!list) return;
+    const people = customerRecipients();
+    if (!people.length) {
+      list.innerHTML = '<p class="message-bulk-empty">Add an email on a quote before sending to several customers.</p>';
+      return;
+    }
+    const options = people.map(person => `<label><input type="checkbox" name="recipient" value="${escapeHTML(person.email)}" data-name="${escapeHTML(person.name)}"><span>${escapeHTML(person.name || person.email)}</span><small>${escapeHTML(person.email)}</small></label>`).join('');
+    list.innerHTML = `<label class="message-bulk-all"><input type="checkbox" id="message-bulk-all"><span>Select all</span></label>${options}`;
+  }
+  function selectedRecipients() {
+    return [...($('#message-form')?.querySelectorAll('[name="recipient"]:checked') || [])].map(input => ({ to: input.value, name: input.dataset.name || '' }));
+  }
   function syncMessageChannel() {
-    const text = $('#message-form')?.elements.channel.value === 'text';
-    $('#message-email-field').hidden = text;
+    const form = $('#message-form');
+    const text = form?.elements.channel.value === 'text';
+    const bulk = !text && Boolean(form?.elements.bulk?.checked);
+    $('#message-email-field').hidden = text || bulk;
     $('#message-subject-field').hidden = text;
     $('#message-phone-field').hidden = !text;
-    $('#message-send').textContent = text ? 'Open text' : 'Send email';
-    $('#message-footnote').textContent = text ? 'The text opens in your phone with the message you wrote.' : 'Email is sent from your company address. Replies come back to your account.';
+    const bulkField = $('#message-bulk-field');
+    if (bulkField) bulkField.hidden = text;
+    const bulkList = $('#message-bulk-list');
+    if (bulkList) bulkList.hidden = !bulk;
+    const bulkNote = $('#message-bulk-note');
+    if (bulkNote) bulkNote.hidden = !bulk;
+    const attachmentField = $('#message-attachment-field');
+    if (attachmentField) attachmentField.hidden = text;
+    const count = selectedRecipients().length;
+    $('#message-send').textContent = text ? 'Open text' : bulk && count ? `Send to ${count}` : 'Send email';
+    $('#message-footnote').textContent = text
+      ? 'The text opens in your phone with the message you wrote.'
+      : bulk
+        ? 'One send can include 25 customers. Use {{customer}} where the name should appear.'
+        : 'Email is sent from your company address. Replies come back to your account.';
   }
   function openMessageComposer(draft = {}) {
     if (!requirePro('Customer messages')) return;
@@ -272,12 +363,15 @@
     const mailbox = brandedMailbox();
     const form = $('#message-form');
     form.elements.channel.value = draft.channel || 'email';
+    if (form.elements.bulk) form.elements.bulk.checked = false;
     form.elements.email.value = draft.email || '';
     form.elements.phone.value = draft.phone || '';
     form.elements.subject.value = draft.subject || (draft.customer ? `Message for ${draft.customer}` : '');
     form.elements.body.value = draft.body || (draft.customer ? `Hi ${draft.customer},\n\n` : '');
+    if (form.elements.attachment) form.elements.attachment.value = '';
     $('#message-from').textContent = `From ${mailbox.name} <${mailbox.address}>`;
     $('#message-error').textContent = '';
+    renderBulkList();
     syncMessageChannel();
     if (typeof $('#message-composer').showModal === 'function') $('#message-composer').showModal();
     else $('#message-composer').setAttribute('open', '');
@@ -308,12 +402,12 @@
     const eyebrow = document.querySelector('#upgrade-strip .eyebrow');
     if (eyebrow) eyebrow.textContent = profile.isStaff ? 'STAFF REVIEW' : 'ELITE QUOTE FLOW PRO';
     $('#pro-upgrade-title').textContent = profile.isStaff ? 'Staff review access is active. Pro tools are open for cross-checking the desk.' : profile.isPro ? 'Your Pro Desk is active, from follow-up through getting paid.' : 'Keep follow-ups, deposits, and branded email moving on Pro.';
-    const openCount = openQuoteCount();
+
     $('#pro-upgrade-copy').textContent = profile.isStaff
       ? 'Pro tools are unlocked so your team can cross-check quotes, email, and the rest of the desk. This is not a paid subscription.'
       : profile.isPro
       ? profile.isLifetime ? 'Your one-time purchase gives you permanent access to all Pro tools.' : 'Your Pro tools are ready. Manage billing or cancel your subscription securely.'
-      : `Free tracks open quote value and recovered wins after a follow-up date. Pro adds automated reminders, deposits, branded email, multi-item quotes, AI drafting, exports, teams, and invoice collection · $14.99/mo or $149.99 lifetime. Checkout can show a local estimate; the charge stays in US dollars. You have ${openCount}/${FREE_OPEN_QUOTE_LIMIT} open quotes.`;
+      : `Starter Desk includes five quotes per month and up to 20 line items. Solo Pro is $29/month or $249/year. The $4.99 Pro trial requires a card and renews at $29/month after 14 days unless canceled. You have ${monthlyQuoteCount()}/${FREE_MONTHLY_QUOTE_LIMIT} quotes this month.`;
     const monthlyButton = $('#upgrade-monthly-link');
     const lifetimeButton = $('#upgrade-lifetime-link');
     const manageButton = $('#upgrade-pro-link');
@@ -321,7 +415,7 @@
     lifetimeButton.hidden = Boolean(profile.isPro);
     manageButton.hidden = profile.isStaff || !profile.isPro || Boolean(profile.isLifetime);
     manageButton.textContent = 'Manage subscription';
-    lifetimeButton.textContent = profile.isLifetime ? 'Lifetime Pro active' : 'Lifetime · $149.99';
+    lifetimeButton.textContent = profile.isLifetime ? 'Legacy Lifetime Pro active' : 'Annual · $249';
     lifetimeButton.disabled = Boolean(profile.isLifetime);
     if (profile.isLifetime) lifetimeButton.setAttribute('aria-disabled', 'true');
     else lifetimeButton.removeAttribute('aria-disabled');
@@ -343,7 +437,7 @@
     const freeLimitNote = $('#free-limit-note');
     if (freeLimitNote) {
       freeLimitNote.hidden = Boolean(profile.isPro);
-      freeLimitNote.textContent = `Free access is limited to ${FREE_OPEN_QUOTE_LIMIT} quotes. You have ${openCount} of ${FREE_OPEN_QUOTE_LIMIT}. Upgrade for deposits, reminders, branding, and more.`;
+      freeLimitNote.textContent = `Starter Desk includes ${FREE_MONTHLY_QUOTE_LIMIT} quotes per month and up to 20 line items. You have ${monthlyQuoteCount()} of ${FREE_MONTHLY_QUOTE_LIMIT} quotes this month. Upgrade for deposits, reminders, branding, and more.`;
     }
     $('#header-profile-name').textContent = name;
     $('#header-profile-name').title = name;
@@ -402,6 +496,8 @@
         const access = await accessResponse.json();
         profile.isStaff = Boolean(access.staff) && !access.pro;
         profile.isPro = Boolean(access.pro) || Boolean(access.staff);
+        profile.teamRole = access.team?.role || (access.teamOwner ? 'owner' : '');
+        profile.teamSeatLimit = Number(access.team?.seatLimit || access.teamOwner?.seatLimit || 0);
       }
     } catch (error) {
       console.warn('Could not check staff access', error);
@@ -503,15 +599,20 @@
     const list = $('#team-members-list');
     const invites = $('#team-pending-invites');
     if (!list) return;
-    if (!isPro()) {
-      list.innerHTML = '<p>Upgrade to Pro to invite teammates and share your quote desk.</p>';
+    if (!isPro() || (profile.teamRole && profile.teamRole !== 'owner')) {
+      list.innerHTML = profile.teamRole && profile.teamRole !== 'owner'
+        ? `<p>Team role: ${escapeHTML(profile.teamRole)}. Your access follows the active team subscription.</p>`
+        : '<p>Upgrade to Pro to invite teammates and share your quote desk.</p>';
       if (invites) invites.innerHTML = '';
       return;
     }
     const members = teamState.members || [];
-    list.innerHTML = members.length
+    const activeSeats = members.filter(member => ['pending', 'accepted'].includes(member.invitation_status)).length + 1;
+    const seatLimit = Number(teamState.team?.seat_limit || profile.teamSeatLimit || 0);
+    const seatSummary = seatLimit ? `<p>${activeSeats} of ${seatLimit} seats in use, including the owner.</p>` : '';
+    list.innerHTML = seatSummary + (members.length
       ? members.map(member => `<div class="growth-list-item"><span>${escapeHTML(member.invited_email)} · ${escapeHTML(member.role)} · ${escapeHTML(member.invitation_status)}</span>${member.invitation_status === 'pending' || member.invitation_status === 'accepted' ? `<button type="button" class="button button-secondary button-small team-revoke" data-member-id="${escapeHTML(member.id)}">Revoke</button>` : ''}</div>`).join('')
-      : '<p>No teammates yet. Invite someone by email.</p>';
+      : '<p>No teammates yet. Invite someone by email.</p>');
     if (invites) {
       const pending = teamState.pendingInvites || [];
       invites.innerHTML = pending.length
@@ -1072,6 +1173,7 @@
     renderList('#analytics-sources', data.sources || [], 'No referrers yet');
     renderList('#analytics-countries', data.countries || [], 'No country data yet');
     renderList('#analytics-decisions-by-country', data.decisionsByCountry || [], 'No quote decisions in the last 24 hours', item => `${item.country} · ${item.decision}: ${item.count}`);
+    renderList('#analytics-funnel', data.funnel || [], 'No tracked funnel events yet', item => `${item.stage} · ${item.path}${item.action ? ` · ${item.action}` : ''}: ${item.count}`);
   }
 
   async function loadOwnerAnalytics() {
@@ -1252,6 +1354,11 @@
           await loadCalculatorPreferences(nextUser.id);
           await initializeOwnerAnalytics();
           await refreshQuotes();
+          const pendingPlan = sessionStorage.getItem('eqf-checkout-plan');
+          if (pendingPlan) {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (await beginPlanCheckout(session?.access_token, pendingPlan)) sessionStorage.removeItem('eqf-checkout-plan');
+          }
           offerLocalImport();
         }, 0);
       }
@@ -1371,6 +1478,11 @@
     const dueQuotes = quotes.filter(isDue);
     const upcomingQuotes = quotes.filter(isUpcoming);
     const openQuotes = quotes.filter(quote => quote.status === 'sent');
+    const sentThisMonth = openQuotes.filter(quote => {
+      if (!quote.createdAt) return false;
+      const created = new Date(quote.createdAt);
+      return Number.isFinite(created.getTime()) && created.getFullYear() === today.getFullYear() && created.getMonth() === today.getMonth();
+    });
     const wonThisMonth = quotes.filter(quote => {
       if (quote.status !== 'won') return false;
       const accepted = new Date(quote.statusChangedAt || quote.createdAt || Date.now());
@@ -1381,6 +1493,8 @@
     $('#metric-open').textContent = formatTotals(openQuotes);
     $('#metric-due').textContent = String(dueQuotes.length);
     $('#due-caption').textContent = dueQuotes.length ? `${dueQuotes.filter(quote => daysUntil(quote.followUp) < 0).length} overdue · ${dueQuotes.filter(quote => daysUntil(quote.followUp) === 0).length} due today` : 'No follow-ups due today';
+    $('#metric-sent').textContent = String(sentThisMonth.length);
+    $('#sent-caption').textContent = 'Currently sent · added this month';
     renderAcceptedTotal($('#metric-won'), wonThisMonth);
     const wonCurrencies = currencyTotals(wonThisMonth);
     $('#won-caption').textContent = wonCurrencies.length > 1
@@ -1412,6 +1526,7 @@
     $('#count-won').textContent = String(quotes.filter(quote => quote.status === 'won').length);
     $('#count-lost').textContent = String(quotes.filter(quote => quote.status === 'lost').length);
     $('#table-summary').textContent = `Showing ${visible.length} of ${quotes.length} quote${quotes.length === 1 ? '' : 's'}`;
+    window.eqfApplyLanguage?.();
   }
 
   function hideToast() {
@@ -1440,6 +1555,7 @@
       toast.append(button);
     }
     toast.classList.toggle('is-error', error);
+    toast.classList.toggle('is-upgrade', options.upgrade === true);
     toast.classList.add('is-visible');
     if (typeof toast.showPopover === 'function') {
       try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch { /* The notice is already in the top layer. */ }
@@ -1611,7 +1727,7 @@
     calculatorCurrency = CURRENCIES.includes(currency) ? currency : 'USD';
     const select = $('#calc-currency');
     if (select) select.value = calculatorCurrency;
-    const symbol = new Intl.NumberFormat(undefined, { style: 'currency', currency: calculatorCurrency }).formatToParts(0).find(part => part.type === 'currency')?.value || calculatorCurrency;
+    const symbol = currencySign(calculatorCurrency);
     $('#calc-currency-symbol-rate').textContent = symbol;
     $('#calc-currency-symbol-materials').textContent = symbol;
     updateQuoteCalculator();
@@ -1641,7 +1757,7 @@
       return;
     }
     const detected = await detectVisitorCurrency();
-    setCalculatorCurrency(detected || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Africa/Lagos' || Intl.DateTimeFormat().resolvedOptions().locale?.endsWith('-NG') ? 'NGN' : 'USD'), false);
+    setCalculatorCurrency(detected || 'USD', false);
   }
 
   async function detectVisitorCurrency() {
@@ -1880,7 +1996,7 @@
       button.innerHTML = original;
     }
   }
-  $('#upgrade-monthly-link').addEventListener('click', event => startBillingAction(event.currentTarget, '/api/create-monthly-checkout-session', { plan: 'monthly' }));
+  $('#upgrade-monthly-link').addEventListener('click', event => startBillingAction(event.currentTarget, '/api/create-checkout-session', { plan: 'solo_monthly' }));
   $('#upgrade-lifetime-link').addEventListener('click', event => startBillingAction(event.currentTarget, '/api/create-checkout-session', { plan: 'lifetime' }));
   $('#upgrade-pro-link').addEventListener('click', event => startBillingAction(event.currentTarget, '/api/create-portal-session', {}));
   $('#invite-button').addEventListener('click', async () => {
@@ -2078,9 +2194,8 @@
     };
     if (values.taxRate > 100 || values.discountAmount < 0 || values.depositPercent > 100) return showToast('Tax and deposit percentages must be 0–100, and discount cannot be negative.');
     if (!isPro() && values.depositPercent > 0) return requirePro('Deposit collection');
-    if (!isPro() && values.lineItems.length > FREE_LINE_ITEM_LIMIT) return requirePro('Multiple quote line items');
-    if (!editingId && !isPro() && openQuoteCount() >= FREE_OPEN_QUOTE_LIMIT) {
-      return requirePro(`More than ${FREE_OPEN_QUOTE_LIMIT} open quotes`);
+    if (!editingId && !isPro() && monthlyQuoteCount() >= FREE_MONTHLY_QUOTE_LIMIT) {
+      return requirePro(`More than ${FREE_MONTHLY_QUOTE_LIMIT} quotes this month`);
     }
     let firstInvalid = null;
     Object.entries(errors).forEach(([name, message]) => {
@@ -2176,7 +2291,7 @@
     }
   });
 
-  async function sendCustomerEmail(quote, subject, body, successLabel) {
+  async function sendCustomerEmail(quote, subject, body, successLabel, attachments = []) {
     const mailto = `mailto:${encodeURIComponent(quote.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     if (!isPro()) {
       window.location.href = mailto;
@@ -2184,7 +2299,7 @@
     }
     try {
       const headers = await authHeaders();
-      const response = await fetch('/api/send-quote-email', { method: 'POST', headers, body: JSON.stringify({ quoteId: quote.id, subject, body }) });
+      const response = await fetch('/api/send-quote-email', { method: 'POST', headers, body: JSON.stringify({ quoteId: quote.id, subject, body, attachments }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not send the email.');
       showToast(result.from ? `${successLabel} as ${result.from}.` : `${successLabel}.`);
@@ -2466,6 +2581,25 @@
     showToast(`Exported ${contacts.size} contacts as VCF.`);
   });
 
+  async function beginPlanCheckout(accessToken, plan) {
+    if (!accessToken) return false;
+    try {
+      const checkout = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ plan, ...(plan === 'team_monthly' ? { totalSeats: Number(sessionStorage.getItem('eqf-team-total-seats') || 3) } : {}) })
+      });
+      const result = await checkout.json();
+      if (!checkout.ok || !result.url) throw new Error(result.error || 'Paid trial checkout is not configured yet.');
+      window.location.assign(result.url);
+      return true;
+    } catch (error) {
+      $('#register-error').textContent = error.message || 'Could not open secure checkout.';
+      $('#register-error').hidden = false;
+      return false;
+    }
+  }
+
   registerForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!supabaseClient) {
@@ -2506,6 +2640,13 @@
       }
       $('#register-error').classList.remove('is-success');
       $('#register-error').hidden = true;
+      const requestedPlan = sessionStorage.getItem('eqf-checkout-plan');
+      if (requestedPlan) {
+        if (await beginPlanCheckout(data.session.access_token, requestedPlan)) {
+          sessionStorage.removeItem('eqf-checkout-plan');
+          return;
+        }
+      }
       showToast('Account created. Welcome to Elite Quote Flow.');
     } catch (error) {
       $('#register-error').textContent = error.message || 'Could not create your account.';
@@ -2579,11 +2720,77 @@
   });
 
   $('#landing-signin').addEventListener('click', () => showSignedOut('signin'));
+  const tradeSearch = $('#trade-directory-search');
+  tradeSearch?.addEventListener('input', () => {
+    const term = tradeSearch.value.trim().toLocaleLowerCase();
+    document.querySelectorAll('.trade-directory-group').forEach(group => {
+      group.querySelectorAll('li').forEach(item => {
+        item.hidden = !item.textContent.toLocaleLowerCase().includes(term);
+      });
+      group.hidden = !group.querySelector('li:not([hidden])');
+    });
+  });
+  document.querySelectorAll('.trade-directory-group a').forEach(link => link.addEventListener('click', () => {
+    window.EliteQuoteFlowMarketing?.funnelEvent('trade_directory_click', { action: link.getAttribute('href') });
+  }));
+  const walkthrough = $('#product-walkthrough');
+  $('#landing-demo-video').addEventListener('click', () => walkthrough.showModal());
+  const landingMenu = $('#landing-menu');
+  landingMenu?.addEventListener('click', () => {
+    const open = landingMenu.closest('.landing-nav').classList.toggle('is-open');
+    landingMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $('#payout-setup')?.addEventListener('click', async () => {
+    const button = $('#payout-setup');
+    button.disabled = true;
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/connect-onboarding', { method: 'POST', headers, body: JSON.stringify({ country: $('#payout-country').value }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not start payout setup.');
+      window.location.assign(result.url);
+    } catch (error) {
+      showToast(error.message);
+      button.disabled = false;
+    }
+  });
+  $('#walkthrough-close').addEventListener('click', () => walkthrough.close());
+  $('#walkthrough-start').addEventListener('click', () => { walkthrough.close(); showRegistration(); });
+  walkthrough.addEventListener('click', event => { if (event.target === walkthrough) walkthrough.close(); });
   $('#landing-demo').addEventListener('click', () => showSignedOut('signin'));
   $('#landing-start').addEventListener('click', showRegistration);
   $('#landing-create').addEventListener('click', showRegistration);
   ['landing-calc-cta','landing-steps-cta','landing-pricing-cta'].forEach(id => document.getElementById(id)?.addEventListener('click', showRegistration));
-  $('#landing-pro-cta').addEventListener('click', showRegistration);
+  $('#landing-pro-cta').addEventListener('click', () => {
+    sessionStorage.setItem('eqf-checkout-plan', 'solo_trial');
+    showRegistration();
+  });
+  $('#landing-pro-monthly-cta').addEventListener('click', () => {
+    sessionStorage.setItem('eqf-checkout-plan', 'solo_monthly');
+    showRegistration();
+  });
+  const teamSeatInput = $('#landing-team-seats');
+  const teamSeatPrice = $('#landing-team-seat-price');
+  const updateTeamSeatDisplay = () => {
+    if (!teamSeatInput || !teamSeatPrice) return;
+    const seats = Math.max(3, Math.min(50, Math.trunc(Number(teamSeatInput.value) || 3)));
+    teamSeatInput.value = String(seats);
+    teamSeatPrice.textContent = `${seats} seats · $${59 + (seats - 3) * 15}/month`;
+  };
+  teamSeatInput?.addEventListener('input', updateTeamSeatDisplay);
+  teamSeatInput?.addEventListener('change', updateTeamSeatDisplay);
+  document.querySelectorAll('.team-seat-step').forEach(button => button.addEventListener('click', () => {
+    if (!teamSeatInput) return;
+    const current = Number(teamSeatInput.value) || 3;
+    teamSeatInput.value = String(Math.max(3, Math.min(50, current + Number(button.dataset.seatDelta || 0))));
+    updateTeamSeatDisplay();
+  }));
+  updateTeamSeatDisplay();
+  $('#landing-team-cta').addEventListener('click', () => {
+    sessionStorage.setItem('eqf-checkout-plan', 'team_monthly');
+    sessionStorage.setItem('eqf-team-total-seats', String(Math.max(3, Math.min(50, Number($('#landing-team-seats')?.value) || 3))));
+    showRegistration();
+  });
   const updateLeadEstimate = () => {
     const quotes = Math.max(0, Math.min(10000, Number($('#lead-calc-quotes').value) || 0));
     const amount = Math.max(0, Math.min(100000000, Number($('#lead-calc-amount').value) || 0));
@@ -2591,8 +2798,12 @@
     const lift = Math.max(0, Math.min(50, Number($('#lead-calc-lift').value) || 0));
     const extraWon = quotes * lift / 100;
     const opportunity = Math.round(extraWon * amount * 100) / 100;
-    const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: Intl.DateTimeFormat().resolvedOptions().locale?.endsWith('-NG') ? 'NGN' : 'USD', maximumFractionDigits: 0 }).format(opportunity);
+    const currency = isCurrencyCode(profile.defaultCurrency) ? profile.defaultCurrency : 'USD';
+    const formatter = new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 0 });
+    const money = formatter.format(opportunity);
+    const annual = formatter.format(opportunity * 12);
     $('#lead-calc-result').textContent = money;
+    $('#lead-calc-annual').textContent = `${annual} / year in extra won work`;
     $('#lead-calc-copy').textContent = `${extraWon.toFixed(1)} additional accepted quotes per month in this scenario (${rate}% current acceptance + ${lift} percentage points).`;
   };
   ['lead-calc-quotes','lead-calc-amount','lead-calc-rate','lead-calc-lift'].forEach(id => document.getElementById(id)?.addEventListener('input', updateLeadEstimate));
@@ -2641,9 +2852,47 @@
   $('#auth-mode-toggle').addEventListener('click', showRegistration);
   $('#header-profile-button').addEventListener('click', openProfileDialog);
   $('#message-form')?.querySelectorAll('[name="channel"]').forEach(input => input.addEventListener('change', syncMessageChannel));
+  $('#message-form')?.elements.bulk?.addEventListener('change', () => {
+    if ($('#message-form').elements.bulk.checked) renderBulkList();
+    syncMessageChannel();
+  });
+  $('#message-bulk-list')?.addEventListener('change', event => {
+    const input = event.target;
+    const boxes = [...$('#message-bulk-list').querySelectorAll('[name="recipient"]')];
+    const limitError = $('#message-error');
+    const showLimit = message => { limitError.dataset.bulkLimit = '1'; limitError.textContent = message; };
+    const clearLimit = () => { if (!limitError.dataset.bulkLimit) return; limitError.dataset.bulkLimit = ''; limitError.textContent = ''; };
+    if (input.id === 'message-bulk-all') {
+      boxes.forEach((box, index) => { box.checked = input.checked && index < BULK_MESSAGE_LIMIT; });
+      if (input.checked && boxes.length > BULK_MESSAGE_LIMIT) showLimit('Choose up to 25 customers in one send.');
+      else clearLimit();
+    } else if (input.name === 'recipient' && selectedRecipients().length > BULK_MESSAGE_LIMIT) {
+      input.checked = false;
+      showLimit('Choose up to 25 customers in one send.');
+    } else clearLimit();
+    const all = $('#message-bulk-all');
+    if (all) all.checked = boxes.length > 0 && boxes.every((box, index) => index >= BULK_MESSAGE_LIMIT || box.checked);
+    syncMessageChannel();
+  });
   $('#message-close')?.addEventListener('click', () => $('#message-composer')?.close());
   $('#message-cancel')?.addEventListener('click', () => $('#message-composer')?.close());
   $('#message-composer')?.addEventListener('click', event => { if (event.target === $('#message-composer')) $('#message-composer').close(); });
+  function readMessageAttachments(fileList) {
+    const files = [...(fileList || [])].filter(file => file && file.size);
+    if (files.length > 3) return Promise.reject(new Error('Attach up to 3 files.'));
+    const allowed = /\.(pdf|png|jpe?g|webp|txt|csv)$/i;
+    return Promise.all(files.map(file => new Promise((resolve, reject) => {
+      if (file.size > 2 * 1024 * 1024) { reject(new Error(`${file.name} is larger than 2 MB.`)); return; }
+      if (!allowed.test(file.name)) { reject(new Error('Attach a PDF, image, text, or CSV file.')); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        resolve({ filename: file.name, content: result.slice(result.indexOf(',') + 1) });
+      };
+      reader.onerror = () => reject(new Error('Could not read that file.'));
+      reader.readAsDataURL(file);
+    })));
+  }
   $('#message-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!requirePro('Customer messages')) return;
@@ -2653,6 +2902,11 @@
     const error = $('#message-error');
     error.textContent = '';
     if (body.length < 2) { error.textContent = 'Write the message first.'; return; }
+    let attachments = [];
+    if (channel !== 'text') {
+      try { attachments = await readMessageAttachments(messageForm.elements.attachment?.files); }
+      catch (fileError) { error.textContent = fileError.message; return; }
+    }
     if (channel === 'text') {
       const phone = messageForm.elements.phone.value.replace(/[^\d+]/g, '');
       if (phone.length < 7) { error.textContent = 'Enter the customer phone number.'; return; }
@@ -2663,18 +2917,39 @@
     }
     const email = messageForm.elements.email.value.trim();
     const subject = messageForm.elements.subject.value.trim();
+    if (messageForm.elements.bulk?.checked) {
+      const recipients = selectedRecipients().slice(0, BULK_MESSAGE_LIMIT);
+      if (!recipients.length) { error.textContent = 'Choose at least one customer.'; return; }
+      if (!subject) { error.textContent = 'Enter a subject.'; return; }
+      const button = $('#message-send');
+      button.disabled = true;
+      try {
+        const headers = await authHeaders();
+        const response = await fetch('/api/send-customer-message', { method: 'POST', headers, body: JSON.stringify({ recipients, subject, body, attachments }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not send the message.');
+        const failed = Number(result.failed) || 0;
+        showToast(failed ? `Sent ${result.count} messages. ${failed} could not be sent.` : `Sent ${result.count} messages as ${result.from}.`);
+        $('#message-composer').close();
+      } catch (sendError) {
+        error.textContent = sendError.message || 'Could not send the message.';
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
     if (!messageForm.elements.email.checkValidity() || !email) { error.textContent = 'Enter the customer email.'; return; }
     if (!subject) { error.textContent = 'Enter a subject.'; return; }
     const button = $('#message-send');
     button.disabled = true;
     try {
       if (messageDraft?.quote) {
-        const sent = await sendCustomerEmail(messageDraft.quote, subject, body, messageDraft.successLabel || 'Message sent');
+        const sent = await sendCustomerEmail(messageDraft.quote, subject, body, messageDraft.successLabel || 'Message sent', attachments);
         if (sent) $('#message-composer').close();
         return;
       }
       const headers = await authHeaders();
-      const response = await fetch('/api/send-customer-message', { method: 'POST', headers, body: JSON.stringify({ to: email, subject, body }) });
+      const response = await fetch('/api/send-customer-message', { method: 'POST', headers, body: JSON.stringify({ to: email, subject, body, attachments }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not send the message.');
       showToast(result.from ? `Message sent as ${result.from}.` : 'Message sent.');
@@ -2891,7 +3166,7 @@
   });
   $('#refresh-bookings').addEventListener('click', loadGrowthFeatures);
   $('#support-launch').addEventListener('click', () => supportDialog.showModal());
-  $('#landing-support-launch').addEventListener('click', () => supportDialog.showModal());
+  $('#landing-support-launch')?.addEventListener('click', () => supportDialog.showModal());
   const helpNudge = $('#help-nudge');
   let helpChime;
   const unlockHelpChime = () => {
@@ -2925,55 +3200,19 @@
   }
   function offerHelpNudge() {
     if (!helpNudge || sessionStorage.getItem('eqf-help-nudge') || document.querySelector('dialog[open]')) {
-      if (helpNudge && !sessionStorage.getItem('eqf-help-nudge') && document.querySelector('dialog[open]')) window.setTimeout(offerHelpNudge, 20000);
+      if (helpNudge && !sessionStorage.getItem('eqf-help-nudge') && document.querySelector('dialog[open]')) window.setTimeout(offerHelpNudge, 30000);
       return;
     }
     helpNudge.hidden = false;
     sessionStorage.setItem('eqf-help-nudge', '1');
     playHelpChime();
   }
-  window.setTimeout(offerHelpNudge, 40000 + Math.floor(Math.random() * 35000));
+  window.setTimeout(offerHelpNudge, 30000);
   $('#help-nudge-dismiss')?.addEventListener('click', () => { helpNudge.hidden = true; });
   $('#help-nudge-open')?.addEventListener('click', () => { helpNudge.hidden = true; supportDialog.showModal(); });
   $('#support-close').addEventListener('click', () => supportDialog.close());
   supportDialog.addEventListener('click', event => { if (event.target === supportDialog) supportDialog.close(); });
-  async function loadPublishedCustomerReviews() {
-    const target = $('#published-customer-reviews');
-    try {
-      const response = await fetch('/api/customer-reviews');
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Reviews are temporarily unavailable.');
-      target.replaceChildren();
-      if (!result.reviews?.length) { const empty = document.createElement('p'); empty.className = 'review-loading'; empty.textContent = 'Be the first to share your experience.'; target.append(empty); return; }
-      result.reviews.forEach(review => {
-        const card = document.createElement('article'); card.className = 'landing-review-card';
-        const stars = document.createElement('span'); stars.className = 'landing-benefit-icon review-stars'; stars.setAttribute('aria-label', `${review.rating} out of 5 stars`); stars.textContent = '★'.repeat(review.rating);
-        const quote = document.createElement('blockquote'); quote.textContent = `“${review.review_text}”`;
-        const author = document.createElement('p'); author.className = 'review-author'; author.textContent = `${review.customer_name} · ${review.business_name}`;
-        card.append(stars, quote, author); target.append(card);
-      });
-    } catch { target.textContent = 'Customer reviews are temporarily unavailable.'; }
-  }
-  loadPublishedCustomerReviews();
-  $('#customer-review-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const status = $('#customer-review-status');
-    const button = $('#customer-review-submit');
-    status.textContent = '';
-    button.disabled = true;
-    button.textContent = 'Submitting…';
-    try {
-      const fields = Object.fromEntries(new FormData(form));
-      const response = await fetch('/api/customer-reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Review could not be submitted.');
-      status.textContent = result.message || 'Thank you for sharing your experience.';
-      form.reset();
-      await loadPublishedCustomerReviews();
-    } catch (error) { status.textContent = error.message || 'Could not submit your review. Please try again later.'; }
-    finally { button.disabled = false; button.textContent = 'Submit review'; }
-  });
+  // Public review rendering is loaded separately in reviews.js, independently of dashboard initialization.
   $('#support-form').addEventListener('submit', async event => {
     event.preventDefault();
     const input = $('#support-input');
@@ -2986,7 +3225,7 @@
     send.disabled = true;
     send.textContent = 'Thinking…';
     try {
-      const response = await fetch('/api/support-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: supportHistory }) });
+      const response = await fetch('/api/support-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: supportHistory, language: document.documentElement.lang || 'en' }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Support is temporarily unavailable.');
       supportHistory.push({ role: 'assistant', content: result.reply });

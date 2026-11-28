@@ -100,7 +100,7 @@ test('admin quote status control is owner-protected and records audited updates'
 
 test('sidebar promotes the AI assistant without the redundant growth slogan card',async()=>{
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');const assistant=await readFile(new URL('../public/ai-assistant.css',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
- assert.match(html,/id="support-launch"/);assert.match(html,/Elite Quote Flow AI/);assert.match(html,/id="help-nudge"/);assert.match(html,/class="rep-hair"/);assert.match(html,/class="rep-headset"/);assert.match(html,/class="rep-cup"/);assert.doesNotMatch(html,/ai-online-dot/);assert.match(assistant,/\.ai-avatar i\{[^}]*width:16px/);assert.match(html,/class="support-capabilities"/);assert.match(html,/Here’s what I can do/);assert.doesNotMatch(html,/Ask about quotes, follow-ups, bookings/);assert.match(assistant,/\.ai-avatar\{[^}]*width:68px/);assert.match(assistant,/\.ai-avatar-large\{width:84px/);assert.doesNotMatch(html,/M16 4v4/);assert.match(app,/function playHelpChime/);assert.match(app,/function offerHelpNudge/);assert.match(html,/class="sidebar-bottom"/);assert.match(html,/class="help-card support-launch"/);assert.doesNotMatch(html,/class="topbar-ask/);assert.match(html,/class="pro-rail"/);assert.doesNotMatch(html,/Small steps, steady growth|Keep every estimate moving with a thoughtful follow-up/);assert.match(css,/\.page-content>\.desk-rail\{grid-column:1/);assert.match(css,/320px minmax\(0,1fr\)/);assert.match(css,/\.page-content>\*\{grid-column:2/);assert.match(css,/min-height:calc\(100vh - 118px\)/);assert.doesNotMatch(html,/class="free-rail"/);assert.match(html,/id="import-estimate-button"/);assert.match(html,/id="invite-button"/);assert.doesNotMatch(html,/Included with every account/);assert.doesNotMatch(html,/class="breadcrumb"/);assert.match(html,/class="workspace-heading"/);assert.doesNotMatch(html,/<p>Workspace<\/p>/);assert.match(html,/>QUOTE DESK</);assert.ok(html.indexOf('id="desk-actions"') < html.indexOf('id="takeout-bar"') && html.indexOf('id="takeout-bar"') < html.indexOf('id="upgrade-strip"'));assert.match(app,/CURRENCIES\.includes\(calculatorCurrency\)/);
+ assert.match(html,/id="support-launch"/);assert.match(html,/>Stacey</);assert.match(html,/Ask Stacey/);assert.doesNotMatch(html,/Olivia|Elite Quote Flow AI|Sinmisola|Yorùbá/i);assert.match(html,/id="help-nudge"/);assert.match(html,/assistant-stacey\.webp/);assert.doesNotMatch(app,/assistant-sinmisola\.webp|name: 'Sinmisola'/);assert.match(html,/class="support-capabilities"/);assert.match(html,/Here’s what I can do/);assert.doesNotMatch(html,/Ask about quotes, follow-ups, bookings/);assert.match(assistant,/\.ai-avatar\{[^}]*width:68px/);assert.match(assistant,/\.ai-avatar-large\{width:84px/);assert.doesNotMatch(html,/M16 4v4/);assert.match(app,/function playHelpChime/);assert.match(app,/function offerHelpNudge/);assert.match(app,/setTimeout\(offerHelpNudge, 30000\)/);assert.match(html,/assistant-stacey\.webp" alt="" width="512"/);assert.doesNotMatch(html,/ai-online-dot/);assert.match(assistant,/\.ai-avatar i\{[^}]*width:16px/);assert.match(html,/class="sidebar-bottom"/);assert.match(html,/class="help-card support-launch"/);assert.doesNotMatch(html,/class="topbar-ask/);assert.match(html,/class="pro-rail"/);assert.doesNotMatch(html,/Small steps, steady growth|Keep every estimate moving with a thoughtful follow-up/);assert.match(css,/\.page-content>\.desk-rail\{grid-column:1/);assert.match(css,/320px minmax\(0,1fr\)/);assert.match(css,/\.page-content>\*\{grid-column:2/);assert.match(css,/min-height:calc\(100vh - 118px\)/);assert.doesNotMatch(html,/class="free-rail"/);assert.match(html,/id="import-estimate-button"/);assert.match(html,/id="invite-button"/);assert.doesNotMatch(html,/Included with every account/);assert.doesNotMatch(html,/class="breadcrumb"/);assert.match(html,/class="workspace-heading"/);assert.doesNotMatch(html,/<p>Workspace<\/p>/);assert.match(html,/>QUOTE DESK</);assert.ok(html.indexOf('id="desk-actions"') < html.indexOf('id="takeout-bar"') && html.indexOf('id="takeout-bar"') < html.indexOf('id="upgrade-strip"'));assert.match(app,/CURRENCIES\.includes\(calculatorCurrency\)/);
  assert.match(app,/Email verified\. Sign in to open your desk\./);assert.match(app,/verifyOtp\(\{ token_hash: callback\.tokenHash, type: callback\.type \}\)/);assert.match(app,/function renderAcceptedTotal/);assert.match(app,/renderAcceptedTotal\(\$\('#metric-won'\), wonThisMonth\)/);assert.match(css,/\.metric-value\.is-split/);assert.match(css,/\.metric-currency-line/);
 });
 
@@ -119,44 +119,51 @@ test('sidebar lists desk features and keeps Pro tools visible with a PRO badge',
  assert.match(html,/id="takeout-bar"/);assert.match(html,/id="branded-email-dialog"/);assert.match(html,/rel="icon" href="\/favicon.svg"/);assert.match(app,/function showBrandedEmail/);assert.match(app,/action === 'branded-email'/);assert.match(css,/\.sidebar\{position:fixed[^}]*width:300px/);
 });
 
+test('language switch sits beside cloud sync and offers supported interface languages',async()=>{
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const i18n=await readFile(new URL('../public/i18n.js',import.meta.url),'utf8');
+ const top=html.slice(html.indexOf('class="topbar"'), html.indexOf('class="page-content"'));
+ assert.ok(top.indexOf('class="cloud-sync"')>=0 && top.indexOf('class="cloud-sync"')<top.indexOf('class="language-switch"') && top.indexOf('class="language-switch"')<top.indexOf('id="header-profile-button"'));
+ assert.match(html,/src="i18n.js"/);assert.match(i18n,/Français/);assert.match(i18n,/Español/);assert.match(i18n,/Português/);assert.doesNotMatch(i18n,/Yorùbá|\['yo'/);assert.match(i18n,/中文/);assert.match(i18n,/登录/);assert.match(i18n,/const LANGUAGES = \[[\s\S]*?\['zh', '中文', 'cn'\]/);assert.doesNotMatch(i18n,/Yorùbá|Sinmisola|ng\.svg|\['yo'/);assert.doesNotMatch(i18n,/Yorùbá|\['yo'|current !== 'yo'|ng\.svg/);assert.match(html,/flags\/us\.svg|language-switch/);assert.match(i18n,/flags\/\$\{flag\}\.svg/);
+});
+
 test('calculator currency control offers supported currencies and updates results and estimate currency',async()=>{
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
  assert.match(html,/<select id="calc-currency" class="calculator-badge" aria-label="Calculator currency"><\/select>/);assert.match(html,/id="calc-currency-symbol-rate"/);assert.match(html,/id="calc-currency-symbol-materials"/);
- assert.match(app,/\$\('#calc-currency'\)\.innerHTML = currencyOptions/);assert.match(app,/addEventListener\('change', event => setCalculatorCurrency\(event\.currentTarget\.value\)\)/);assert.match(app,/formatMoney\(price, calculatorCurrency\)/);assert.match(app,/form\.elements\.currency\.value = calculatorCurrency/);assert.match(app,/CALCULATOR_CURRENCY_KEY/);assert.match(app,/\['USD', 'EUR', 'GBP', 'NGN'/);
+ assert.match(app,/\$\('#calc-currency'\)\.innerHTML = currencyOptions/);assert.match(app,/addEventListener\('change', event => setCalculatorCurrency\(event\.currentTarget\.value\)\)/);assert.match(app,/formatMoney\(price, calculatorCurrency\)/);assert.match(app,/form\.elements\.currency\.value = calculatorCurrency/);assert.match(app,/CALCULATOR_CURRENCY_KEY/);assert.match(app,/\['USD', 'EUR', 'GBP', 'CAD'/);assert.doesNotMatch(app,/NGN|Africa\/Lagos|-NG/);assert.match(app,/isCurrencyCode\(code\)/);
 });
 
-test('Nigerian defaults, optional tax ID profile, and tax-aware invoice exports are wired up',async()=>{
+test('generic tax ID profile and tax-aware invoice exports are supported',async()=>{
  const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const schema=await readFile(new URL('../supabase-schema.sql',import.meta.url),'utf8');const migration=await readFile(new URL('../supabase-sale-ready-migration.sql',import.meta.url),'utf8');
- assert.ok(app.includes("'Africa/Lagos'"));assert.ok(app.includes("endsWith('-NG') ? 'NGN' : 'USD'"));assert.ok(html.includes('name="taxId" maxlength="32"'));assert.ok(app.includes('seller_tax_id: profile.taxId'));assert.ok(app.includes('tax_amount: (taxableSubtotal * taxRate / 100).toFixed(2)'));assert.ok(schema.includes("tax_id text not null default ''"));assert.ok(migration.includes("add column if not exists tax_id text not null default ''"));
+ assert.ok(!app.includes('Africa/Lagos'));assert.ok(!app.includes('NGN'));assert.ok(!html.toLowerCase().includes('nigeria'));assert.match(schema,/profiles_default_currency_check check \(default_currency in \('USD','EUR','GBP','CAD'/);assert.ok(html.includes('name="taxId" maxlength="32"'));assert.ok(html.includes('Tax ID (optional)'));assert.ok(app.includes('seller_tax_id: profile.taxId'));assert.ok(app.includes('tax_amount: (taxableSubtotal * taxRate / 100).toFixed(2)'));assert.ok(schema.includes("tax_id text not null default ''"));assert.ok(migration.includes("add column if not exists tax_id text not null default ''"));
 });
 
-test('Nigerian naira is available for quotes, templates, and calculator pricing',async()=>{
+test('currency selector offers configured currencies for quotes, templates, and calculator pricing',async()=>{
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
- assert.match(app,/\['USD', 'EUR', 'GBP', 'NGN'/);assert.match(app,/currencyOptions/);assert.match(app,/formatMoney\(price, calculatorCurrency\)/);assert.match(app,/Intl\.NumberFormat\(undefined, \{ style: 'currency', currency: code/);assert.match(html,/id="calc-currency"/);assert.match(html,/class="currency-select"/);
+ assert.match(app,/\['USD', 'EUR', 'GBP', 'CAD'/);assert.doesNotMatch(app,/NGN|Nigerian|Africa\/Lagos/);assert.match(await readFile(new URL('../worker/visitor-locale.js',import.meta.url),'utf8'),/!Object\.hasOwn\(COUNTRY_CURRENCY, country\)/);assert.match(app,/currencyOptions/);assert.match(app,/formatMoney\(price, calculatorCurrency\)/);assert.doesNotMatch(app,/NGN:|₦/);assert.match(app,/CNY: '¥'/);assert.match(app,/EUR: '€'/);assert.match(app,/BRL: 'R\$'/);assert.match(app,/INR: '₹'/);assert.match(app,/function currencySign/);assert.match(html,/id="calc-currency"/);assert.match(html,/class="currency-select"/);
 });
 
 test('owner analytics reports aggregate quote views and decisions by country',async()=>{
- const queries=[];const analytics={writeDataPoint(){},query:async sql=>{queries.push(sql);if(sql.includes("INTERVAL '5' MINUTE"))return {data:[{visits:3}]};if(sql.includes('AS hour'))return {data:[{hour:'2025-01-01 10:00:00',visits:5}]};if(sql.includes('AS path'))return {data:[{path:'/',visits:9}]};if(sql.includes('SELECT SUM(double1) AS visits'))return {data:[{visits:18}]};if(sql.includes('AS source'))return {data:[{source:'example.com',visits:7}]};if(sql.includes('blob3 AS country, blob5 AS decision'))return {data:[{country:'CA',decision:'accepted',decisions:2}]};if(sql.includes('AS country'))return {data:[{country:'CA',visits:4},{country:'Unknown',visits:2}]};if(sql.includes('AS views'))return {data:[{views:6}]};return {data:[{decision:'accepted',decisions:2},{decision:'declined',decisions:1}]};}};
+ const queries=[];const analytics={writeDataPoint(){},query:async sql=>{queries.push(sql);if(sql.includes("INTERVAL '5' MINUTE"))return {data:[{visits:3}]};if(sql.includes('AS hour'))return {data:[{hour:'2025-01-01 10:00:00',visits:5}]};if(sql.includes('AS stage'))return {data:[{stage:'signup_click',path:'/plumbing',action:'',count:4}]};if(sql.includes('AS path'))return {data:[{path:'/',visits:9}]};if(sql.includes('SELECT SUM(double1) AS visits'))return {data:[{visits:18}]};if(sql.includes('AS source'))return {data:[{source:'example.com',visits:7}]};if(sql.includes('blob3 AS country, blob5 AS decision'))return {data:[{country:'CA',decision:'accepted',decisions:2}]};if(sql.includes('AS country'))return {data:[{country:'CA',visits:4},{country:'Unknown',visits:2}]};if(sql.includes('AS views'))return {data:[{views:6}]};return {data:[{decision:'accepted',decisions:2},{decision:'declined',decisions:1}]};}};
  await withMockedFetch(async url=>{assert.ok(String(url).endsWith('/auth/v1/user'));return Response.json({email:'owner@example.com'});},async()=>{
-  const response=await worker.fetch(new Request('https://elitequoteflow.com/api/analytics',{headers:{Authorization:`Bearer ${ownerToken}`}}),{...baseEnv,OWNER_ANALYTICS_EMAILS:'owner@example.com',SITE_ANALYTICS:analytics});assert.equal(response.status,200);const data=await response.json();assert.equal(data.visits24h,18);assert.equal(data.visits5m,3);assert.deepEqual(data.hourly,[{hour:'2025-01-01 10:00:00',visits:5}]);assert.deepEqual(data.pages,[{path:'/',visits:9}]);assert.equal(data.quoteViews24h,6,JSON.stringify(data));assert.deepEqual(data.decisions24h,{accepted:2,declined:1});assert.deepEqual(data.decisionsByCountry,[{country:'CA',decision:'accepted',count:2}]);assert.deepEqual(data.countries,[{name:'CA',visits:4},{name:'Unknown',visits:2}]);assert.equal(data.visitors,undefined);assert.doesNotMatch(JSON.stringify(data),/\d{1,3}(?:\.\d{1,3}){3}/);
- });assert.equal(queries.length,9);assert.ok(queries.every(sql=>sql.includes('INTERVAL')||sql.includes("timestamp > NOW()")));
+  const response=await worker.fetch(new Request('https://elitequoteflow.com/api/analytics',{headers:{Authorization:`Bearer ${ownerToken}`}}),{...baseEnv,OWNER_ANALYTICS_EMAILS:'owner@example.com',SITE_ANALYTICS:analytics});assert.equal(response.status,200);const data=await response.json();assert.equal(data.visits24h,18);assert.equal(data.visits5m,3);assert.deepEqual(data.hourly,[{hour:'2025-01-01 10:00:00',visits:5}]);assert.deepEqual(data.pages,[{path:'/',visits:9}]);assert.equal(data.quoteViews24h,6,JSON.stringify(data));assert.deepEqual(data.decisions24h,{accepted:2,declined:1});assert.deepEqual(data.decisionsByCountry,[{country:'CA',decision:'accepted',count:2}]);assert.deepEqual(data.countries,[{name:'CA',visits:4},{name:'Unknown',visits:2}]);assert.deepEqual(data.funnel,[{stage:'signup_click',path:'/plumbing',action:'',count:4}]);assert.equal(data.visitors,undefined);assert.doesNotMatch(JSON.stringify(data),/\d{1,3}(?:\.\d{1,3}){3}/);
+ });assert.equal(queries.length,10);assert.ok(queries.every(sql=>sql.includes('INTERVAL')||sql.includes("timestamp > NOW()")));
 });
 
 test('visitor IP addresses are stored and returned only to the admin analytics view',async()=>{
  const events=[];
- const env={SITE_ANALYTICS:{writeDataPoint:event=>events.push(event),query:async sql=>sql.includes('blob6 AS ip')?{data:[{ip:'203.0.113.9',country:'NG',path:'/',event:'pageview',visits:2},{ip:'not-an-ip',country:'US',path:'/',event:'pageview',visits:1}]}:{data:[{visits:1},{source:'direct',visits:1},{country:'NG',visits:1},{views:0},{decision:'accepted',decisions:0},{hour:'2025-01-01 10:00:00',visits:1},{path:'/',visits:1}]}},SUPABASE_URL:baseEnv.SUPABASE_URL,SUPABASE_ANON_KEY:baseEnv.SUPABASE_ANON_KEY,OWNER_ANALYTICS_EMAIL:'owner@example.com'};
+ const env={SITE_ANALYTICS:{writeDataPoint:event=>events.push(event),query:async sql=>sql.includes('blob6 AS ip')?{data:[{ip:'203.0.113.9',country:'CA',path:'/',event:'pageview',visits:2},{ip:'not-an-ip',country:'CA',path:'/',event:'pageview',visits:1}]}:{data:[{visits:1},{source:'direct',visits:1},{country:'CA',visits:1},{views:0},{decision:'accepted',decisions:0},{hour:'2025-01-01 10:00:00',visits:1},{path:'/',visits:1}]}},SUPABASE_URL:baseEnv.SUPABASE_URL,SUPABASE_ANON_KEY:baseEnv.SUPABASE_ANON_KEY,OWNER_ANALYTICS_EMAIL:'owner@example.com'};
  await withMockedFetch(async url=>{if(String(url).endsWith('/auth/v1/user'))return Response.json({email:'owner@example.com'});assert.fail(`Unexpected upstream ${url}`);},async()=>{
-  const recorded=await worker.fetch(jsonRequest('https://elitequoteflow.com/api/analytics',{event:'pageview',path:'/',referrer:'https://search.example/'},'POST',{'CF-Connecting-IP':'203.0.113.9','CF-IPCountry':'NG'}),env);
+  const recorded=await worker.fetch(jsonRequest('https://elitequoteflow.com/api/analytics',{event:'pageview',path:'/',referrer:'https://search.example/'},'POST',{'CF-Connecting-IP':'203.0.113.9','CF-IPCountry':'CA'}),env);
   const recordedBody=await recorded.json();assert.equal(recorded.status,202);assert.equal(recordedBody.received,true);assert.equal(recordedBody.ip,undefined);assert.doesNotMatch(JSON.stringify(recordedBody),/203/);
-  const locale=await worker.fetch(new Request('https://elitequoteflow.com/api/visitor-locale',{headers:{'CF-IPCountry':'NG','CF-Connecting-IP':'203.0.113.9'}}),env);
-  const localeBody=await locale.json();assert.equal(locale.status,200);assert.equal(localeBody.currency,'NGN');assert.equal(localeBody.ip,undefined);
+  const locale=await worker.fetch(new Request('https://elitequoteflow.com/api/visitor-locale',{headers:{'CF-IPCountry':'CA','CF-Connecting-IP':'203.0.113.9'}}),env);
+  const localeBody=await locale.json();assert.equal(locale.status,200);assert.equal(localeBody.currency,'CAD');assert.equal(localeBody.country,'CA');assert.equal(localeBody.ip,undefined);
   const hidden=await worker.fetch(new Request('https://elitequoteflow.com/api/analytics',{headers:{Authorization:`Bearer ${ownerToken}`}}),env);
   assert.equal((await hidden.json()).visitors,undefined);
   const denied=await worker.fetch(new Request('https://elitequoteflow.com/api/analytics?detail=ips'),env);
   assert.equal(denied.status,403);
   const shown=await worker.fetch(new Request('https://elitequoteflow.com/api/analytics?detail=ips',{headers:{Authorization:`Bearer ${ownerToken}`}}),env);
   const body=await shown.json();
-  assert.equal(shown.status,200);assert.deepEqual(body.visitors,[{ip:'203.0.113.9',country:'NG',path:'/',event:'pageview',visits:2}]);
+  assert.equal(shown.status,200);assert.deepEqual(body.visitors,[{ip:'203.0.113.9',country:'CA',path:'/',event:'pageview',visits:2}]);
  });
  assert.equal(events[0].blobs[5],'203.0.113.9');
  const admin=await worker.fetch(new Request('https://elitequoteflow.com/admin'),baseEnv);const page=await admin.text();
@@ -182,6 +189,36 @@ test('public quote views and successful decisions write anonymized analytics eve
   const view=await worker.fetch(new Request(`https://app.example/q/${token}`),env);assert.equal(view.status,200);
   const accept=await worker.fetch(jsonRequest(`https://app.example/q/${token}`,{action:'accept',name:'Alex',signature:'signature'}),env);assert.equal(accept.status,200);
  });assert.equal(events.length,2);assert.deepEqual(events[0].blobs.slice(0,1),['/q/:quote']);assert.equal(events[0].blobs[3],'quote_view');assert.equal(events[1].blobs[3],'quote_decision');assert.equal(events[1].blobs[4],'accepted');
+});
+
+test('trade page generator uses compact navigation and searchable linked directory output',async()=>{
+ const generator=await readFile(new URL('../scripts/generate-trade-pages.js',import.meta.url),'utf8');
+ assert.doesNotMatch(generator,/landing-trade-nav-select|trade-switch|const options = allTrades/);
+ assert.match(generator,/Service Trades/);assert.doesNotMatch(generator,/65 Service Trades|all 65 service trades|for \$\{allTrades\.length\} service trades/i);assert.match(generator,/href="\/trades#trades-directory">Service Trades<\/a>/);assert.doesNotMatch(generator,/65 Service Trades|all 65 service trades|for \$\{allTrades\.length\} service trades/i);assert.match(generator,/id="trades-directory" class="trade-grid"/);assert.match(generator,/id="trade-directory-search"/);assert.match(generator,/class="trade-directory-link" href=/);assert.match(generator,/document\.querySelectorAll\('#trades-directory \.trade-grid article'\)/);
+});
+
+test('marketing routes serve all generated trade pages and crawl files',async()=>{
+ const responseFor=(pathname)=>worker.fetch(new Request(`https://elitequoteflow.com${pathname}`),{ASSETS:{fetch:async request=>{const pathname=new URL(request.url).pathname;try{return new Response(await readFile(new URL(`../public${pathname}`,import.meta.url),'utf8'),{headers:{'Content-Type':pathname.endsWith('.xml')?'application/xml':'text/html; charset=utf-8'}})}catch{return new Response('Not found',{status:404})}}}});
+ const extraTrades=await import('../scripts/additional-trades.js');
+ const baseTrades=['landscaping','plumbing','electrical','hvac','painting','house-cleaning','roofing','handyman','pest-control','flooring','remodeling','pressure-washing','pool-service','moving','auto-detailing'];
+ const trades=[...baseTrades,...extraTrades.default.map(trade=>trade.slug)];
+ for(const slug of trades){const response=await responseFor(`/${slug}`);const body=await response.text();assert.equal(response.status,200,slug);assert.match(body,/QUOTE EXAMPLE/i,slug);assert.match(body,new RegExp(`canonical.*${slug}`),slug);assert.doesNotMatch(body,/landing-trade-nav-select/);assert.match(body,/Service Trades/);assert.doesNotMatch(body,/65 Service Trades/)}
+ const directory=await responseFor('/trades');const directoryHtml=await directory.text();assert.match(directoryHtml,/Browse Service Trades/i);assert.doesNotMatch(directoryHtml,/65 service trades/i);assert.match(directoryHtml,/id="trade-directory-search"/);assert.equal((directoryHtml.match(/class="trade-directory-link" href="\//g)||[]).length,65);assert.doesNotMatch(directoryHtml,/landing-trade-nav-select|<select class="niche-select"|65 service trades/i);
+ const sitemap=await responseFor('/sitemap.xml');const xml=await sitemap.text();for(const slug of trades)assert.match(xml,new RegExp(`https://elitequoteflow\\.com/${slug}`));
+ const robots=await responseFor('/robots.txt');assert.match(await robots.text(),/Sitemap: https:\/\/elitequoteflow.com\/sitemap.xml/);
+});
+
+test('review rendering is decoupled from dashboard startup',async()=>{
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');const reviews=await readFile(new URL('../public/reviews.js',import.meta.url),'utf8');
+ assert.match(html,/defer src="reviews\.js"/);assert.match(reviews,/fetch\('\/api\/customer-reviews'/);assert.match(reviews,/Try loading reviews again/);assert.match(reviews,/fetch\('\/api\/customer-reviews'/);assert.doesNotMatch(reviews,/landing-review-count|real customer review/);assert.doesNotMatch(app,/async function loadPublishedCustomerReviews/);
+});
+
+test('marketing funnel events are restricted to aggregate owner analytics',async()=>{
+ const events=[];const env={SITE_ANALYTICS:{writeDataPoint:event=>events.push(event)}};
+ for(const event of ['pageview','engaged_20s','signup_click','signup_submit','signin_submit','trade_directory_click']){const response=await worker.fetch(jsonRequest('https://elitequoteflow.com/api/analytics',{event,path:'/plumbing',referrer:'https://search.example/'},'POST'),env);assert.equal(response.status,202);}
+ const bad=await worker.fetch(jsonRequest('https://elitequoteflow.com/api/analytics',{event:'unknown',path:'/'}),env);assert.equal(bad.status,400);assert.equal(events.length,6);assert.equal(events[1].blobs[3],'engaged_20s');assert.equal(events[2].blobs[0],'/plumbing');
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const marketing=await readFile(new URL('../public/marketing.js',import.meta.url),'utf8');assert.match(html,/id="analytics-funnel"/);assert.doesNotMatch(html,/landing-trade-nav-select/);assert.match(html,/href="#trades-directory">Service Trades<\/a>/);assert.doesNotMatch(html,/65 Service Trades|65 service trades|for 65 trades/i);assert.match(html,/id="trades-directory"/);assert.match(html,/trade-directory-group/);assert.equal((html.match(/class="trade-directory-link"/g)||[]).length,65);assert.match(marketing,/trade-directory-link/);
+ const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');assert.match(app,/tradeSearch\?\.addEventListener\('input'/);
 });
 
 test('booking page submits customer requests internally rather than redirecting to a third party',async()=>{
@@ -233,28 +270,47 @@ test('review honeypot silently accepts bots without database writes',async()=>{
 });
 
 test('landing page shows an honest sample preview, signup CTAs, interactive value estimator, steps, and current plan path',async()=>{
- const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');const css=await readFile(new URL('../public/landing-refresh.css',import.meta.url),'utf8');
- assert.match(css,/\.lead-calculator/);assert.match(html,/Send the quote/);assert.match(html,/PRODUCT PREVIEW/);assert.match(html,/id="lead-calc-quotes"/);assert.match(html,/id="lead-calc-amount"/);assert.match(html,/id="lead-calc-result"/);assert.match(html,/id="landing-steps-cta"/);assert.match(html,/id="landing-pricing-cta"/);assert.match(html,/FREE TO START/);assert.match(html,/landing-pricing-grid/);assert.match(html,/Stripe deposits and invoice balance collection/);assert.match(html,/No sample or invented reviews are displayed/);assert.doesNotMatch(html,/Prototype preview/);assert.match(app,/updateLeadEstimate/);assert.match(app,/landing-calc-cta/);assert.match(app,/landing-pricing-cta/);assert.match(app,/Create an account/);
- assert.match(html,/id="customer-review-form"/);assert.match(html,/id="published-customer-reviews"/);assert.match(html,/id="team-panel"/);assert.match(html,/id="referral-panel"/);assert.match(app,/api\/customer-reviews/);assert.match(app,/api\/send-quote-email/);assert.match(app,/api\/invoice-checkout/);assert.match(app,/FREE_OPEN_QUOTE_LIMIT/);assert.match(app,/review\.review_text/);assert.doesNotMatch(app,/review\.customer_email/);
- assert.match(html,/From the first quote to the customer/);assert.match(html,/Follow up before the quote goes quiet/);assert.match(html,/id="welcome-subtitle"/);assert.match(app,/function updateDeskIntro/);assert.match(app,/check in before a job goes quiet/);
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');const css=await readFile(new URL('../public/landing-refresh.css',import.meta.url),'utf8');const responsiveCss=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');const desktopCss=await readFile(new URL('../public/desktop-showcase.css',import.meta.url),'utf8');const marketingCss=await readFile(new URL('../public/marketing.css',import.meta.url),'utf8');const upgradeCss=await readFile(new URL('../public/upgrade-notice.css',import.meta.url),'utf8');
+ assert.match(responsiveCss,/\.landing-preview\{max-width:640px/);assert.match(responsiveCss,/\.landing-preview\{max-width:640px;padding:20px\}/);assert.match(html,/id="landing-signin"/);assert.doesNotMatch(html,/landing-assistant-button/);assert.match(css,/\.lead-calculator/);const landingCss=await readFile(new URL('../public/landing-refresh.css',import.meta.url),'utf8');assert.match(landingCss,/\.landing-nav \.brand-name,\.auth-brand \.brand-name\{display:block;white-space:nowrap/);assert.match(landingCss,/\.landing-nav \.brand-name \.brand-accent\{display:inline\}/);assert.match(landingCss,/@media\(max-width:800px\)\{\.landing-nav\{width:100%;max-width:100%/);assert.match(marketingCss,/@media\(max-width:800px\)\{\.landing-review-grid\{grid-template-columns:minmax\(0,1fr\)\}\}/);assert.match(landingCss,/\.landing-hero\{width:100%;max-width:680px;min-height:0;grid-template-columns:minmax\(0,1fr\)/);assert.match(landingCss,/\.landing-actions\{width:100%;max-width:420px;grid-template-columns:1fr/);assert.match(landingCss,/\.landing-review-grid\{grid-template-columns:minmax\(0,1fr\)/);assert.match(landingCss,/@media\(max-width:520px\)\{\.landing-nav/);assert.match(landingCss,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(landingCss,/landing-trust\{display:grid;grid-template-columns:1fr/);assert.match(landingCss,/landing-actions\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(landingCss,/landing-pricing-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);align-items:stretch/);assert.match(css,/landing-trust\{display:grid;grid-template-columns:1fr/);assert.match(css,/landing-actions\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(css,/landing-pricing-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);align-items:stretch/);assert.match(html,/Send the quote/);assert.match(html,/PRODUCT PREVIEW/);assert.match(html,/id="lead-calc-quotes"/);assert.match(html,/id="lead-calc-amount"/);assert.match(html,/id="lead-calc-result" aria-live="polite">\$5,000<\/strong><span>\/ month<\/span>/);assert.match(html,/id="lead-calc-annual">\$60,000 \/ year in extra won work<\/p>/);assert.match(html,/id="lead-calc-copy">1\.0 additional accepted quotes per month/);assert.match(html,/id="landing-steps-cta"/);assert.match(html,/id="landing-pricing-cta"/);assert.match(html,/FREE TO START/);assert.match(html,/landing-pricing-grid/);assert.match(html,/Start free\. Upgrade when you need to get paid faster\./);assert.match(html,/Start with 14 days of Pro for \$4\.99/);assert.match(html,/card is required/);assert.equal((html.match(/class="landing-plan-card/g)||[]).length,3);assert.match(html,/Stripe deposits and invoice balance collection/);assert.match(html,/Crew &amp; Team/);assert.match(html,/\$59\/month includes 3 seats\./);assert.match(html,/id="landing-team-seats"/);assert.match(html,/id="landing-team-seat-price"/);assert.match(html,/data-seat-delta="-1"/);assert.match(html,/data-seat-delta="1"/);assert.match(html,/Choose team seats \(3 included\)/);assert.match(app,/querySelectorAll\('\.team-seat-step'\)/);assert.match(html,/Crew &amp; Team is \$59\/month and includes 3 seats/);assert.doesNotMatch(html,/\$15 per extra seat/);assert.match(html,/No invented testimonials/);assert.match(html,/Watch the<br>walkthrough/);assert.match(html,/class="trade-film"/);assert.match(html,/Up to 20 line items per quote/);assert.match(html,/id="payout-setup"/);assert.match(html,/Create your free<br>account/);assert.match(html,/id="landing-demo"[^>]*><span>Already have an account\?<\/span><span>Sign in<\/span><\/button>/);assert.equal((html.match(/<div class="landing-trust">[\s\S]*?<\/div>/)||[''])[0].split('<span>').length-1,3);assert.match(html,/id="trades-directory-title"/);assert.equal((html.match(/class="landing-plan-card/g)||[]).length,3);assert.equal((html.match(/class="trade-directory-footer"/g)||[]).length,1);assert.doesNotMatch(html,/landing-trade-nav-label/);assert.doesNotMatch(html,/landing-trade-nav-select/);assert.match(html,/href="#trades-directory">Service Trades<\/a>/);assert.doesNotMatch(html,/65 Service Trades|65 service trades|for 65 trades/i);assert.match(html,/id="trades-directory"/);assert.equal((html.match(/<section class="trade-directory-footer"/g)||[]).length,1);assert.equal((html.match(/class="trade-directory-link"/g)||[]).length,65);assert.match(app,/trade-directory-search/);assert.match(await readFile(new URL('../public/marketing.js',import.meta.url),'utf8'),/trade-directory-link/);assert.doesNotMatch(html,/Prototype preview/);assert.match(app,/updateLeadEstimate/);assert.match(app,/const annual = formatter\.format\(opportunity \* 12\)/);assert.match(app,/\$\('#lead-calc-annual'\)\.textContent = `\$\{annual\} \/ year in extra won work`/);assert.match(app,/\$\('#lead-calc-copy'\)\.textContent = `\$\{extraWon\.toFixed\(1\)\} additional accepted quotes per month/);assert.match(app,/landing-calc-cta/);assert.match(app,/landing-pricing-cta/);assert.match(app,/Create an account/);
+ assert.match(html,/id="metric-sent"/);assert.match(html,/SENT THIS MONTH/);assert.match(app,/const sentThisMonth = openQuotes\.filter/);assert.match(app,/created\.getFullYear\(\) === today\.getFullYear\(\) && created\.getMonth\(\) === today\.getMonth\(\)/);assert.match(app,/metric-sent.*sentThisMonth\.length/);assert.match(html,/id="customer-review-form"/);assert.match(html,/id="published-customer-reviews"/);assert.match(html,/id="team-panel"/);assert.match(html,/id="referral-panel"/);assert.match(await readFile(new URL('../public/reviews.js',import.meta.url),'utf8'),/api\/customer-reviews/);assert.match(app,/api\/send-quote-email/);assert.match(app,/api\/invoice-checkout/);assert.match(app,/FREE_MONTHLY_QUOTE_LIMIT/);assert.match(await readFile(new URL('../public/reviews.js',import.meta.url),'utf8'),/review\.review_text/);assert.doesNotMatch(app,/review\.customer_email/);
+ assert.match(html,/From the first quote to the customer/);assert.match(html,/Follow up before the quote goes quiet/);assert.match(html,/desktop-showcase\.css/);assert.doesNotMatch(html,/class="landing-pricing-note"/);assert.match(html,/class="brand-name">ELITE <span class="brand-accent">QUOTE FLOW<\/span><small>FINANCIAL WORKSPACE<\/small>/);const headerBrandCount=(html.match(/class="brand-name">ELITE <span class="brand-accent">QUOTE FLOW/g)||[]).length;assert.ok(headerBrandCount>=2);assert.ok(html.indexOf('class="landing-founder-note"') < html.indexOf('class="landing-footer-brandrow"'));assert.match(html,/landing-footer-brandrow[\s\S]*?FINANCIAL WORKSPACE/);assert.equal((html.match(/class="trade-directory-group"/g)||[]).length,4);assert.match(html,/landing-footer-brandrow[\s\S]*?ELITE <span class="brand-accent">QUOTE FLOW<\/span><small>FINANCIAL WORKSPACE<\/small>/);assert.match(html,/A NOTE FROM OUR FOUNDER/);assert.match(html,/After a long day on the job site, the last thing you want to do is dig through notes, texts, and emails/);assert.match(html,/take that mental load off your shoulders, keeping every quote, reminder, and approval organized in seconds\./);assert.match(desktopCss,/@media \(min-width: 900px\)/);assert.match(desktopCss,/font-size: clamp\(66px, 6\.2vw, 94px\)/);assert.match(desktopCss,/radial-gradient/);assert.doesNotMatch(desktopCss,/\.landing-pricing-note/);assert.match(desktopCss,/landing-review-card \{ min-height: 180px/);assert.match(desktopCss,/landing-review-grid \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);assert.match(desktopCss,/landing-pricing-grid \+ \.landing-features \{ margin-top: 84px/);assert.match(desktopCss,/landing-actions \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);assert.match(desktopCss,/landing-trust \{ grid-template-columns: 1fr/);assert.match(marketingCss,/trade-directory-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);assert.match(marketingCss,/landing-review-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(html,/3 seats · \$59\/month/);assert.doesNotMatch(html,/BUILT FOR SERVICE TRADES/);assert.doesNotMatch(html,/BUILT FOR SERVICE TRADES/);assert.match(app,/seatDelta/);assert.match(marketingCss,/trade-directory-heading\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(220px,320px\)/);assert.match(upgradeCss,/\.toast\.is-upgrade/);assert.match(upgradeCss,/\.toast\.is-upgrade/);assert.match(upgradeCss,/max-width:720px/);assert.match(app,/upgrade: true/);assert.match(app,/label: 'View Pro plans'/);assert.match(app,/14000/);assert.match(app,/setTimeout\(hideToast, error \? Math\.max\(duration, 8000\) : duration\)/);assert.doesNotMatch(desktopCss,/@media\s*\(max-width:/);assert.match(html,/id="welcome-subtitle"/);assert.match(app,/function updateDeskIntro/);assert.match(app,/check in before a job goes quiet/);
 });
 
-test('dashboard offers distinct monthly and lifetime purchase options',async()=>{
+test('dashboard advertises Solo plan options and the paid $4.99 trial',async()=>{
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
  assert.match(html,/id="upgrade-monthly-link"[^>]*data-plan="monthly"/);
- assert.match(html,/id="upgrade-lifetime-link"[^>]*data-plan="lifetime"/);
+ assert.match(html,/class="solo-pro-actions"><button class="button button-primary" id="landing-pro-monthly-cta"[^>]*>Get Solo Pro[^<]*\$29\/mo<\/button><button class="button button-secondary" id="landing-pro-cta"[^>]*>Start 14-day Pro trial[^<]*\$4\.99/);
+ assert.match(html,/card is required/);
+ assert.match(html,/class="landing-plan-card landing-plan-team"/);
+ assert.match(html,/Crew &amp; Team/);
+ assert.match(html,/\$59 \/ mo/);
+ assert.match(html,/\$59\/month includes 3 seats\./);
+
+ assert.match(html,/id="landing-team-cta"/);
+ assert.match(html,/id="landing-team-seats"/);
+ assert.match(html,/id="landing-team-seat-price"/);
+ assert.match(html,/renews at \$29\/month/);
+ assert.match(html,/type="number" min="3" max="50" step="1" value="3"/);
  const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
- assert.match(app,/\/api\/create-monthly-checkout-session/);
+ assert.match(app,/sessionStorage\.setItem\('eqf-checkout-plan', 'solo_trial'\)/);
+ assert.match(app,/sessionStorage\.setItem\('eqf-checkout-plan', 'solo_monthly'\)/);
+ assert.match(app,/sessionStorage\.setItem\('eqf-checkout-plan', 'team_monthly'\)/);
+ assert.match(app,/eqf-team-total-seats/);
+ assert.match(app,/59 \+ \(seats - 3\) \* 15/);
+ assert.match(app,/teamSeatInput\?\.addEventListener\('input'/);
+ assert.match(app,/totalSeats: Number\(sessionStorage\.getItem\('eqf-team-total-seats'/);
+ assert.match(app,/beginPlanCheckout/);
+ assert.match(app,/requestedPlan/);
  assert.match(app,/\/api\/create-checkout-session/);
 });
 
-test('24/7 AI support endpoint validates methods, messages, and calls the configured model', async () => {
+test('24/7 AI support endpoint validates methods, messages, calls the model, and injects Stacey prompt', async () => {
  const missing=await worker.fetch(new Request('https://app.example/api/support-chat',{method:'GET'}),{});assert.equal(missing.status,405);
  const malformed=await worker.fetch(jsonRequest('https://app.example/api/support-chat',{messages:[{role:'user',content:'x'.repeat(2001)}]}),{});assert.equal(malformed.status,400);
  let requestMessages;
  const AI={run:async(_model,payload)=>{requestMessages=payload.messages;return {response:'Use the New quote button to get started.'};}};
  const response=await worker.fetch(jsonRequest('https://app.example/api/support-chat',{messages:[{role:'user',content:'How do I create a quote?'}]}),{AI});
- assert.equal(response.status,200);assert.equal((await response.json()).reply,'Use the New quote button to get started.');assert.match(requestMessages[0].content,/available any time/);assert.equal(requestMessages.at(-1).content,'How do I create a quote?');
+ assert.equal(response.status,200);assert.equal((await response.json()).reply,'Use the New quote button to get started.');assert.match(requestMessages[0].content,/You are Stacey, the friendly, practical customer support and onboarding assistant/);assert.match(requestMessages[0].content,/Starter Desk: \$0\/month, free forever/);assert.match(requestMessages[0].content,/14-day Pro trial: \$4\.99 upfront/);assert.match(requestMessages[0].content,/Solo Pro: \$29\/month or \$249\/year/);assert.match(requestMessages[0].content,/Crew & Team: \$59\/month, includes 3 user seats, plus \$15\/month per additional seat/);assert.match(requestMessages[0].content,/Account Settings -> Manage Subscription/);assert.match(requestMessages[0].content,/support@elitequoteflow\.com/);assert.doesNotMatch(requestMessages[0].content,/Nigeria|NGN|Yoruba/);assert.equal(requestMessages.at(-1).content,'How do I create a quote?');
 });
 
 test('AI drafting reports fallback instead of treating fallback guidance as generated scope text',async()=>{
@@ -324,7 +380,7 @@ test('public quote renders every line item with calculated totals, branding, pay
  const token='550e8400-e29b-41d4-a716-446655440000'; let url;
  await withMockedFetch(async (requestUrl,options)=>{url=String(requestUrl); assert.equal(options.method,'POST'); return Response.json({customer:'Alex',service:'Repair',amount:180,currency:'USD',status:'sent',line_items:[{description:'Labor',quantity:2,unit_price:50,total:100},{description:'Replacement part',quantity:1,unit_price:80}],subtotal_amount:180,tax_rate:0,discount_amount:0,deposit_percent:25,stripe_payment_url:'https://checkout.example/session',brand:{business_name:'Acme',brand_color:'#123456'}});},async()=>{
   const response=await worker.fetch(new Request(`https://app.example/q/${token}`),baseEnv); const body=await response.text();
-  assert.equal(response.status,200); assert.match(url,/rpc\/get_public_quote_by_token$/); assert.match(body,/Acme/); assert.match(body,/#123456/); assert.match(body,/Labor/); assert.match(body,/Replacement part/); assert.match(body,/\$80\.00/); assert.match(body,/checkout\.example/); assert.match(body,/<canvas id="signature"/); assert.match(body,/24\/7 AI product help/); assert.match(body,/api\/support-chat/); assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+  assert.equal(response.status,200); assert.match(url,/rpc\/get_public_quote_by_token$/); assert.match(body,/Acme/); assert.match(body,/#123456/); assert.match(body,/Labor/); assert.match(body,/Replacement part/); assert.match(body,/\$80\.00/); assert.match(body,/checkout\.example/); assert.match(body,/<canvas id="signature"/); assert.match(body,/Ask Stacey/); assert.match(body,/api\/support-chat/); assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  });
 });
 
@@ -370,15 +426,15 @@ test('deposit endpoint authenticates Pro user, checks ownership, calculates mino
  await withMockedFetch(async(url,options={})=>{
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
-  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme'}]);
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme',stripe_connect_account_id:'acct_owner123'}]);
   if(target.includes('/rest/v1/quotes?')&&!options.method)return Response.json([{id,public_token:id,service:'Repair',amount:120,currency:'USD',deposit_percent:25,status:'sent',deposit_paid_at:null}]);
-  if(target==='https://api.stripe.com/v1/checkout/sessions'){assert.match(options.headers['Idempotency-Key'],/^eqf-deposit-/);stripeForm=new URLSearchParams(options.body);return Response.json({id:'cs_123',url:'https://checkout.stripe.com/session'});}
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){assert.match(options.headers['Idempotency-Key'],/^eqf-deposit-/);assert.equal(options.headers['Stripe-Account'],'acct_owner123');stripeForm=new URLSearchParams(options.body);return Response.json({id:'cs_123',url:'https://checkout.stripe.com/session'});}
   if(target.includes('/rest/v1/quotes?id=eq.')&&options.method==='PATCH'){saved=JSON.parse(options.body);return new Response(null,{status:204});}
   assert.fail(`Unexpected upstream request ${target}`);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/deposit-checkout',{quoteId:id,publicToken:id},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/session');
  });
- assert.equal(stripeForm.get('line_items[0][price_data][unit_amount]'),'3000');assert.equal(stripeForm.get('metadata[supabase_user_id]'),'user1');assert.equal(saved.stripe_checkout_session_id,'cs_123');assert.equal(stripeForm ? true : false,true);
+ assert.equal(stripeForm.get('line_items[0][price_data][unit_amount]'),'3000');assert.equal(stripeForm.get('metadata[supabase_user_id]'),'user1');assert.equal(stripeForm.get('payment_intent_data[on_behalf_of]'),null);assert.equal(stripeForm.get('payment_intent_data[transfer_data][destination]'),null);assert.equal(saved.stripe_checkout_session_id,'cs_123');assert.equal(stripeForm ? true : false,true);
 });
 
 test('deposit endpoint refuses unauthenticated callers, free users, and mismatched public tokens',async()=>{
@@ -388,6 +444,7 @@ test('deposit endpoint refuses unauthenticated callers, free users, and mismatch
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'u1'});
   if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'u1',is_pro:false}]);
+  if(target.endsWith('/rpc/get_team_entitlement'))return Response.json(null);
   assert.fail(`Unexpected ${target}`);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/deposit-checkout',{quoteId:id,publicToken:id},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);assert.equal(response.status,402);
@@ -396,6 +453,7 @@ test('deposit endpoint refuses unauthenticated callers, free users, and mismatch
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'u1'});
   if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'u1',is_pro:true}]);
+  if(target.endsWith('/rpc/get_team_entitlement'))return Response.json(null);
   return Response.json([{id,public_token:'550e8400-e29b-41d4-a716-446655440001',deposit_percent:10}]);
  },async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/deposit-checkout',{quoteId:id,publicToken:id},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);assert.equal(response.status,404);
@@ -457,12 +515,13 @@ test('scheduled job enforces 24-hour quiet period and paginates quote results',a
 test('invoice checkout and send-quote-email require Pro and create Stripe or Resend requests',async()=>{
  const id='550e8400-e29b-41d4-a716-446655440000';
  let sentFrom='';
+ let invoiceForm;
  await withMockedFetch(async(url,options={})=>{
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
-  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme',full_name:'Alex Owner'}]);
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme',full_name:'Alex Owner',stripe_connect_account_id:'acct_owner123'}]);
   if(target.includes('/rest/v1/quotes?'))return Response.json([{id,customer:'Casey',email:'casey@example.com',service:'Repair',amount:200,currency:'USD',status:'won',invoice_status:'unpaid',deposit_percent:25,deposit_paid_at:'2025-01-01T00:00:00Z',public_token:id}]);
-  if(target==='https://api.stripe.com/v1/checkout/sessions')return Response.json({id:'cs_inv',url:'https://checkout.stripe.com/invoice'});
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){assert.equal(options.headers['Stripe-Account'],'acct_owner123');invoiceForm=new URLSearchParams(options.body);return Response.json({id:'cs_inv',url:'https://checkout.stripe.com/invoice'});}
   if(target==='https://api.resend.com/emails'){sentFrom=JSON.parse(options.body).from;return Response.json({id:'email_1'});}
   if(target.includes('/rest/v1/quotes?id=eq.'))return new Response(null,{status:204});
   assert.fail(`Unexpected ${target}`);
@@ -474,6 +533,64 @@ test('invoice checkout and send-quote-email require Pro and create Stripe or Res
   assert.equal(email.status,200);assert.equal(body.sent,true);assert.equal(body.from,'Acme <acme@example.com>');
  });
  assert.equal(sentFrom,'Acme <acme@example.com>');
+ assert.equal(invoiceForm.get('payment_intent_data[transfer_data][destination]'),null);
+});
+
+test('deposit checkout refuses to charge the platform when payouts are not connected',async()=>{
+ const id='550e8400-e29b-41d4-a716-446655440000';
+ let stripeCalled=false;
+ await withMockedFetch(async url=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,stripe_connect_account_id:''}]);
+  if(target.includes('/rest/v1/quotes?'))return Response.json([{id,public_token:id,service:'Repair',amount:120,currency:'USD',deposit_percent:25,status:'sent',deposit_paid_at:null}]);
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){stripeCalled=true;return Response.json({id:'cs',url:'https://checkout.stripe.com/session'});}
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const response=await worker.fetch(jsonRequest('https://app.example/api/deposit-checkout',{quoteId:id,publicToken:id},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
+  assert.equal(response.status,409);
+  assert.match((await response.json()).error,/Set up payouts/);
+ });
+ assert.equal(stripeCalled,false);
+});
+
+test('connect onboarding creates an Accounts v2 merchant and returns the Stripe link',async()=>{
+ const saved=[];
+ let accountBody;
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?')&&!options.method)return Response.json([{id:'user1',is_pro:true,stripe_connect_account_id:''}]);
+  if(target==='https://api.stripe.com/v2/core/accounts'){assert.equal(options.headers['Stripe-Version'],'2026-11-18.preview');accountBody=JSON.parse(options.body);return Response.json({id:'acct_new123'});}
+  if(target.includes('/rest/v1/profiles?')&&options.method==='PATCH'){saved.push(JSON.parse(options.body));return new Response(null,{status:204});}
+  if(target==='https://api.stripe.com/v2/core/account_links'){const linkBody=JSON.parse(options.body);assert.equal(linkBody.use_case.account_onboarding.configurations,undefined);assert.equal(linkBody.use_case.account_onboarding.collection_options.fields,'eventually_due');return Response.json({url:'https://connect.stripe.com/setup/s'});}
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const response=await worker.fetch(jsonRequest('https://app.example/api/connect-onboarding',{country:'US'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).url,'https://connect.stripe.com/setup/s');
+ });
+ assert.equal(saved[0].stripe_connect_account_id,'acct_new123');
+ assert.equal(accountBody.dashboard,'express');
+ assert.equal(accountBody.identity.country,'us');
+ assert.equal(accountBody.defaults.responsibilities.fees_collector,'stripe');
+ assert.equal(accountBody.defaults.responsibilities.losses_collector,'stripe');
+ assert.equal(accountBody.configuration.merchant.capabilities.card_payments.requested,true);
+ assert.equal(accountBody.contact_email,'owner@example.com');
+});
+
+test('connect onboarding shows Stripe’s reason when account creation is rejected',async()=>{
+ await withMockedFetch(async url=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,stripe_connect_account_id:''}]);
+  if(target==='https://api.stripe.com/v2/core/accounts')return Response.json({error:{message:'Please review the responsibilities of managing losses for connected accounts.'}},{status:400});
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const response=await worker.fetch(jsonRequest('https://app.example/api/connect-onboarding',{country:'US'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
+  assert.equal(response.status,502);
+  assert.match((await response.json()).error,/managing losses/);
+ });
 });
 
 test('follow-ups send in-app and unused AI drafts stay out of the quote',async()=>{
@@ -534,7 +651,52 @@ test('Pro customer messages send from the company mailbox and reject free accoun
  });
  assert.equal(sent.length,1);assert.equal(sent[0].to[0],'casey@example.com');assert.equal(sent[0].reply_to,'owner@example.com');assert.equal(sent[0].from,'Acme Painting <acme-painting@elitequoteflow.com>');
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
- assert.match(html,/id="message-composer"/);assert.match(html,/data-feature-action="message"/);assert.match(app,/api\/send-customer-message/);assert.match(app,/sms:\$\{phone\}/);
+ assert.match(html,/id="message-composer"/);assert.match(html,/data-feature-action="message"/);assert.match(html,/name="bulk"/);assert.match(app,/api\/send-customer-message/);assert.match(app,/BULK_MESSAGE_LIMIT = 25/);assert.match(app,/sms:\$\{phone\}/);
+});
+
+test('Pro bulk messages send one email per customer and stop at 25',async()=>{
+ const sent=[];
+ let calls=0;
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme Painting',full_name:'Alex Owner'}]);
+  if(target==='https://api.resend.com/emails'){
+   calls+=1;const body=JSON.parse(options.body);sent.push(body);
+   if(body.to[0]==='ada@example.com')return Response.json({message:'Mailbox unavailable.'},{status:422});
+   return Response.json({id:`msg_${calls}`});
+  }
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const bulk=await worker.fetch(jsonRequest('https://app.example/api/send-customer-message',{recipients:[{to:'Casey@Example.com',name:'Casey'},{to:'casey@example.com',name:'Duplicate'},{to:'ada@example.com',name:'Ada'}],subject:'Hello',body:'Hi {{customer}}, the yard is ready.'},'POST',{Authorization:`Bearer ${ownerToken}`}),{...baseEnv,RESEND_API_KEY:'resend',RESEND_FROM_EMAIL:'quotes@admin.elitequoteflow.com'});
+  const body=await bulk.json();
+  assert.equal(bulk.status,200);assert.equal(body.count,1);assert.equal(body.failed,1);assert.equal(body.from,'Acme Painting <acme-painting@elitequoteflow.com>');
+  const tooMany=await worker.fetch(jsonRequest('https://app.example/api/send-customer-message',{recipients:Array.from({length:26},(_,index)=>({to:`c${index}@example.com`,name:'Customer'})),subject:'Hello',body:'Checking in on the yard.'},'POST',{Authorization:`Bearer ${ownerToken}`}),{...baseEnv,RESEND_API_KEY:'resend',RESEND_FROM_EMAIL:'quotes@example.com'});
+  assert.equal(tooMany.status,400);
+  assert.match((await tooMany.json()).error,/25 customers/);
+ });
+ assert.equal(sent.length,2);assert.equal(sent[0].text,'Hi Casey, the yard is ready.');assert.equal(sent[1].to[0],'ada@example.com');
+});
+
+test('customer messages accept up to three safe attachments and reject other files',async()=>{
+ const sent=[];
+ const pdf=Buffer.from('%PDF-1.4').toString('base64');
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:true,business_name:'Acme Painting',full_name:'Alex Owner'}]);
+  if(target==='https://api.resend.com/emails'){sent.push(JSON.parse(options.body));return Response.json({id:'msg_file'});}
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const sentMessage=await worker.fetch(jsonRequest('https://app.example/api/send-customer-message',{to:'casey@example.com',subject:'Hello',body:'The drawing is attached.',attachments:[{filename:'../plan.pdf',content:pdf}]},'POST',{Authorization:`Bearer ${ownerToken}`}),{...baseEnv,RESEND_API_KEY:'resend',RESEND_FROM_EMAIL:'quotes@admin.elitequoteflow.com'});
+  assert.equal(sentMessage.status,200);
+  const blocked=await worker.fetch(jsonRequest('https://app.example/api/send-customer-message',{to:'casey@example.com',subject:'Hello',body:'The drawing is attached.',attachments:[{filename:'plan.exe',content:pdf}]},'POST',{Authorization:`Bearer ${ownerToken}`}),{...baseEnv,RESEND_API_KEY:'resend',RESEND_FROM_EMAIL:'quotes@example.com'});
+  assert.equal(blocked.status,400);
+  assert.match((await blocked.json()).error,/PDF, image, text, or CSV/);
+ });
+ assert.equal(sent.length,1);assert.equal(sent[0].attachments[0].filename,'plan.pdf');assert.equal(sent[0].attachments[0].content,pdf);
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+ assert.match(html,/id="message-attachment-field"/);assert.match(html,/name="attachment"/);
 });
 
 test('business sender addresses use the business name and avoid platform mailboxes',async()=>{
@@ -555,6 +717,7 @@ test('staff review accounts can use Pro actions without a paid subscription',asy
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
   if(target.includes('/rest/v1/profiles?'))return Response.json([{id:'user1',is_pro:false,business_name:'Acme',full_name:'Alex Owner'}]);
+  if(target.endsWith('/rpc/get_team_entitlement'))return Response.json(null);
   if(target.includes('/rest/v1/quotes?'))return Response.json([{id,customer:'Casey',email:'casey@example.com',service:'Repair',amount:200,currency:'USD',public_token:id}]);
   if(target==='https://api.resend.com/emails'){const body=JSON.parse(options.body);assert.equal(body.from,'Acme <acme@example.com>');assert.equal(body.reply_to,'owner@example.com');return Response.json({id:'email_staff'});}
   assert.fail(`Unexpected ${target}`);
@@ -574,17 +737,18 @@ test('teams invite and referral endpoints create Pro collaboration records',asyn
   const target=String(url);
   if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
   if(target.includes('/rest/v1/profiles?id=eq.user1')&&!options.method)return Response.json([{id:'user1',is_pro:true,business_name:'Acme',referral_code:null,referral_credits_months:0}]);
+  if(target.endsWith('/rpc/get_team_entitlement'))return Response.json(null);
   if(target.includes('/rest/v1/profiles?id=eq.user1')&&options.method==='PATCH')return Response.json([{id:'user1',referral_code:'EQFABCDEF1234'}]);
   if(target.includes('/rest/v1/business_teams?owner_id=')&&!options.method)return Response.json([]);
-  if(target.includes('/rest/v1/business_teams')&&options.method==='POST')return Response.json([{id:'team1',owner_id:'user1',name:'Acme'}]);
-  if(target.includes('/rest/v1/business_team_members')&&options.method==='POST')return Response.json([{id:'member1',invited_email:'mate@example.com',role:'member',invitation_status:'pending'}]);
+
+  if(target.endsWith('/rpc/reserve_team_seat'))return Response.json({id:'member1',invited_email:'mate@example.com',role:'member',invitation_status:'pending'});
   if(target.includes('/rest/v1/business_team_members?'))return Response.json([]);
   assert.fail(`Unexpected ${target}`);
  },async()=>{
   const referral=await worker.fetch(new Request('https://app.example/api/referrals',{headers:{Authorization:`Bearer ${ownerToken}`}}),baseEnv);
   assert.equal(referral.status,200);assert.match((await referral.json()).referralCode,/^EQF/);
   const invite=await worker.fetch(jsonRequest('https://app.example/api/teams',{email:'mate@example.com',role:'member'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
-  assert.equal(invite.status,200);assert.equal((await invite.json()).invited,true);
+  assert.equal(invite.status,402);assert.match((await invite.json()).error,/active Crew & Team subscription/);
  });
 });
 
@@ -633,6 +797,97 @@ test('monthly checkout route returns the monthly link with account reference',as
  });
 });
 
+test('paid Solo trial creates a card-only $4.99 payment checkout and validates monthly billing prices',async()=>{
+ const seen=[];
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'user@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{is_pro:false}]);
+  if(target==='https://api.stripe.com/v1/prices/price_trial')return Response.json({id:'price_trial',currency:'usd',unit_amount:499,recurring:null});
+  if(target==='https://api.stripe.com/v1/prices/price_monthly')return Response.json({id:'price_monthly',currency:'usd',unit_amount:2900,recurring:{interval:'month',interval_count:1}});
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){seen.push(new URLSearchParams(options.body));return Response.json({url:'https://checkout.stripe.com/c/pay_trial'});}
+  assert.fail('Unexpected upstream '+target);
+ },async()=>{
+  const env={...baseEnv,STRIPE_SECRET_KEY:'sk_test_only',STRIPE_SOLO_MONTHLY_PRICE_ID:'price_monthly',STRIPE_SOLO_TRIAL_FEE_PRICE_ID:'price_trial'};
+  const response=await worker.fetch(jsonRequest('https://app.example/api/create-checkout-session',{plan:'solo_trial'},'POST',{Authorization:'Bearer test-token'}),env);
+  assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/c/pay_trial');
+ });
+ assert.equal(seen.length,1);
+ assert.equal(seen[0].get('mode'),'payment');
+ assert.equal(seen[0].get('payment_method_types[0]'),'card');
+ assert.equal(seen[0].get('customer_creation'),'always');
+ assert.equal(seen[0].get('line_items[0][price]'),'price_trial');
+ assert.equal(seen[0].get('payment_intent_data[setup_future_usage]'),'off_session');
+ assert.equal(seen[0].get('subscription_data[trial_period_days]'),null);
+});
+
+test('direct Solo Pro monthly plan creates its own recurring Stripe checkout',async()=>{
+ const seen=[];
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'user@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{is_pro:false}]);
+  if(target==='https://api.stripe.com/v1/prices/price_monthly')return Response.json({id:'price_monthly',currency:'usd',unit_amount:2900,recurring:{interval:'month',interval_count:1}});
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){seen.push(new URLSearchParams(options.body));return Response.json({url:'https://checkout.stripe.com/c/pay_monthly'});}
+  assert.fail('Unexpected upstream '+target);
+ },async()=>{
+  const env={...baseEnv,STRIPE_SECRET_KEY:'sk_test_only',STRIPE_SOLO_MONTHLY_PRICE_ID:'price_monthly'};
+  const response=await worker.fetch(jsonRequest('https://app.example/api/create-checkout-session',{plan:'solo_monthly'},'POST',{Authorization:'Bearer test-token'}),env);
+  assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/c/pay_monthly');
+ });
+ assert.equal(seen.length,1);assert.equal(seen[0].get('mode'),'subscription');assert.equal(seen[0].get('line_items[0][price]'),'price_monthly');
+ assert.equal(seen[0].get('metadata[billing_plan]'),'solo_monthly');assert.equal(seen[0].get('subscription_data[trial_period_days]'),null);
+});
+
+test('Crew & Team monthly checkout validates its base price and bills selected extra seats',async()=>{
+ const seen=[];
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{is_pro:false}]);
+  if(target==='https://api.stripe.com/v1/prices/price_team')return Response.json({id:'price_team',currency:'usd',unit_amount:5900,recurring:{interval:'month',interval_count:1}});
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){seen.push(new URLSearchParams(options.body));return Response.json({url:'https://checkout.stripe.com/c/team'});}
+  assert.fail('Unexpected '+target);
+ },async()=>{
+  const env={...baseEnv,STRIPE_SECRET_KEY:'sk_test_only',STRIPE_TEAM_MONTHLY_PRICE_ID:'price_team'};
+  const response=await worker.fetch(jsonRequest('https://app.example/api/create-checkout-session',{plan:'team_monthly',totalSeats:3},'POST',{Authorization:'Bearer test-token'}),env);
+  assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/c/team');
+ });
+ assert.equal(seen.length,1);assert.equal(seen[0].get('mode'),'subscription');assert.equal(seen[0].get('line_items[0][price]'),'price_team');
+ assert.equal(seen[0].get('line_items[1][quantity]'),null);assert.equal(seen[0].get('metadata[total_seats]'),'3');
+ assert.equal(seen[0].get('subscription_data[metadata][billing_plan]'),'team_monthly');
+ assert.equal(seen[0].get('subscription_data[metadata][total_seats]'),'3');
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  if(target.includes('/rest/v1/profiles?'))return Response.json([{is_pro:false}]);
+  if(target==='https://api.stripe.com/v1/prices/price_team')return Response.json({id:'price_team',currency:'usd',unit_amount:5900,recurring:{interval:'month',interval_count:1}});
+  if(target==='https://api.stripe.com/v1/checkout/sessions'){seen.push(new URLSearchParams(options.body));return Response.json({url:'https://checkout.stripe.com/c/team-five'});}
+  assert.fail('Unexpected '+target);
+ },async()=>{
+  const env={...baseEnv,STRIPE_SECRET_KEY:'sk_test_only',STRIPE_TEAM_MONTHLY_PRICE_ID:'price_team'};
+  const response=await worker.fetch(jsonRequest('https://app.example/api/create-checkout-session',{plan:'team_monthly',totalSeats:5},'POST',{Authorization:'Bearer test-token'}),env);
+  assert.equal(response.status,200);
+ });
+ assert.equal(seen.length,2);assert.equal(seen[1].get('line_items[0][price]'),'price_team');
+ assert.equal(seen[1].get('line_items[1][price_data][unit_amount]'),'1500');
+ assert.equal(seen[1].get('line_items[1][price_data][recurring][interval]'),'month');
+ assert.equal(seen[1].get('line_items[1][quantity]'),'2');
+ assert.equal(seen[1].get('line_items[1][price_data][currency]'),'usd');
+ assert.equal(seen[1].get('metadata[extra_seats]'),'2');
+ assert.equal(seen[1].get('metadata[total_seats]'),'5');
+ assert.equal(seen[1].get('subscription_data[metadata][total_seats]'),'5');
+ assert.equal(5900 + 2 * Number(seen[1].get('line_items[1][price_data][unit_amount]')),8900);
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.endsWith('/auth/v1/user'))return Response.json({id:'user1',email:'owner@example.com'});
+  assert.fail('Seat validation should reject before profile lookup: '+target);
+ },async()=>{
+  const belowMinimum=await worker.fetch(jsonRequest('https://app.example/api/create-checkout-session',{plan:'team_monthly',totalSeats:2},'POST',{Authorization:'Bearer test-token'}),{...baseEnv,STRIPE_SECRET_KEY:'sk_test_only',STRIPE_TEAM_MONTHLY_PRICE_ID:'price_team'});
+  assert.equal(belowMinimum.status,400);
+ });
+});
+
 test('monthly checkout rejects accounts already on Pro',async()=>{
  await withMockedFetch(async url=>String(url).endsWith('/auth/v1/user')?Response.json({id:'user1',email:'user@example.com'}):Response.json([{is_pro:true}]),async()=>{
   const response=await worker.fetch(jsonRequest('https://app.example/api/create-monthly-checkout-session',{plan:'monthly'},'POST',{Authorization:`Bearer ${ownerToken}`}),baseEnv);
@@ -663,13 +918,57 @@ test('paid monthly Pro subscription activates renewable Pro access',async()=>{
  assert.equal(update.stripe_subscription_status,'active');
 });
 
+test('paid Team checkout provisions subscription, seats, and Pro access from verified metadata',async()=>{
+ const timestamp=Math.floor(Date.now()/1000);let teamInsert;let profilePatch;let reconciled=false;
+ const object={id:'cs_team',mode:'subscription',payment_status:'paid',client_reference_id:'user1',subscription:'sub_team',customer:'cus_team',metadata:{billing_plan:'team_monthly',supabase_user_id:'user1',included_seats:'3',extra_seats:'2',total_seats:'5'}};
+ const body=JSON.stringify({id:'evt_team',type:'checkout.session.completed',livemode:true,data:{object}});
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(baseEnv.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const signatureBytes=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(`${timestamp}.${body}`));
+ const signature=`t=${timestamp},v1=${[...new Uint8Array(signatureBytes)].map(byte=>byte.toString(16).padStart(2,'0')).join('')}`;
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.includes('/rest/v1/profiles?id=eq.user1&select=id'))return Response.json([{id:'user1'}]);
+  if(target.endsWith('/rest/v1/business_teams?owner_id=eq.user1&select=*&limit=1'))return Response.json([]);
+  if(target.endsWith('/rest/v1/business_teams')){teamInsert=JSON.parse(options.body);return Response.json([{id:'team1',...teamInsert}]);}
+  if(target.endsWith('/rpc/reconcile_team_seats')){reconciled=true;return Response.json(null);}
+  if(target.includes('/rest/v1/profiles?id=eq.user1')&&options.method==='PATCH'){profilePatch=JSON.parse(options.body);return new Response(null,{status:204});}
+  if(target.includes('/rest/v1/profiles?')&&!options.method)return Response.json([{id:'user1',referred_by_code:null,referral_reward_status:'none'}]);
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const response=await worker.fetch(new Request('https://app.example/api/stripe-webhook',{method:'POST',body,headers:{'Stripe-Signature':signature}}),baseEnv);
+  assert.equal(response.status,200);
+ });
+ assert.equal(teamInsert.owner_id,'user1');assert.equal(teamInsert.stripe_subscription_id,'sub_team');assert.equal(teamInsert.subscription_status,'active');assert.equal(teamInsert.seat_limit,5);
+ assert.equal(profilePatch.is_pro,true);assert.equal(profilePatch.stripe_subscription_status,'active');assert.equal(reconciled,true);
+});
+
+test('Team subscription cancellation disables access and reconciles reserved seats',async()=>{
+ const timestamp=Math.floor(Date.now()/1000);let teamPatch;let reconciliation=0;
+ const body=JSON.stringify({id:'evt_team_cancel',type:'customer.subscription.deleted',livemode:true,data:{object:{id:'sub_team',customer:'cus_team',status:'canceled',metadata:{billing_plan:'team_monthly',total_seats:'5'},items:{data:[{quantity:1},{quantity:2}]}}}});
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(baseEnv.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const signatureBytes=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(`${timestamp}.${body}`));
+ const signature=`t=${timestamp},v1=${[...new Uint8Array(signatureBytes)].map(byte=>byte.toString(16).padStart(2,'0')).join('')}`;
+ await withMockedFetch(async(url,options={})=>{
+  const target=String(url);
+  if(target.includes('/rest/v1/profiles?stripe_subscription_id='))return Response.json([]);
+  if(target.includes('/rest/v1/business_teams?stripe_subscription_id='))return Response.json([{id:'team1'}]);
+  if(target.includes('/rest/v1/business_teams?id=eq.team1')&&options.method==='PATCH'){teamPatch=JSON.parse(options.body);return new Response(null,{status:204});}
+  if(target.endsWith('/rpc/reconcile_team_seats')){reconciliation++;return Response.json(null);}
+  assert.fail(`Unexpected ${target}`);
+ },async()=>{
+  const response=await worker.fetch(new Request('https://app.example/api/stripe-webhook',{method:'POST',body,headers:{'Stripe-Signature':signature}}),baseEnv);
+  assert.equal(response.status,200);
+ });
+ assert.equal(teamPatch.subscription_status,'canceled');assert.equal(teamPatch.seat_limit,5);assert.equal(reconciliation,1);
+});
+
 test('adaptive pricing lifetime checkout still grants Pro from the US dollar amount',async()=>{
  const {lifetimeIntegrationCents}=await import('./stripe-webhook.js');
- assert.equal(lifetimeIntegrationCents({currency:'usd',amount_total:14999,presentment_details:{presentment_amount:24000000,presentment_currency:'ngn'}}),14999);
+ assert.equal(lifetimeIntegrationCents({currency:'usd',amount_total:14999,presentment_details:{presentment_amount:24000000,presentment_currency:'cad'}}),14999);
  assert.equal(lifetimeIntegrationCents({currency:'eur',amount_total:14000,currency_conversion:{source_currency:'usd',amount_total:14999}}),14999);
  assert.equal(lifetimeIntegrationCents({currency:'eur',amount_total:14000}),null);
  const timestamp=Math.floor(Date.now()/1000);
- const body=JSON.stringify({id:'evt_lifetime_local',type:'checkout.session.completed',livemode:true,data:{object:{id:'cs_lifetime_local',mode:'payment',payment_status:'paid',client_reference_id:'user1',payment_link:'plink_lifetime',amount_total:14999,currency:'usd',customer:'cus_lifetime',presentment_details:{presentment_amount:24000000,presentment_currency:'ngn'}}}});
+ const body=JSON.stringify({id:'evt_lifetime_local',type:'checkout.session.completed',livemode:true,data:{object:{id:'cs_lifetime_local',mode:'payment',payment_status:'paid',client_reference_id:'user1',payment_link:'plink_lifetime',amount_total:14999,currency:'usd',customer:'cus_lifetime',presentment_details:{presentment_amount:20000,presentment_currency:'cad'}}}});
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(baseEnv.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const signatureBytes=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(`${timestamp}.${body}`));
  const signature=`t=${timestamp},v1=${[...new Uint8Array(signatureBytes)].map(byte=>byte.toString(16).padStart(2,'0')).join('')}`;
@@ -716,6 +1015,14 @@ test('staging scheduled handler is disabled when configured for shared Supabase'
  worker.scheduled(event,{DISABLE_SCHEDULED_JOBS:'true'},{waitUntil(){scheduled=true;}});
  await new Promise(resolve=>setTimeout(resolve,0));
  assert.equal(scheduled,undefined);
+});
+
+test('team seat migration secures billing state and adds subscription-backed seat RPCs',async()=>{
+ const sql=await readFile(new URL('../supabase-team-seats.sql',import.meta.url),'utf8');
+ assert.match(sql,/stripe_subscription_id text/);assert.match(sql,/subscription_status in \('inactive','incomplete','incomplete_expired','trialing','active','past_due','unpaid','canceled','paused'\)/);
+ assert.match(sql,/check \(seat_limit between 3 and 50\)/);assert.match(sql,/create policy "Team owners read teams"/);assert.match(sql,/revoke insert, update, delete on public\.business_teams from authenticated/i);
+ assert.match(sql,/create or replace function public\.reserve_team_seat/);assert.match(sql,/active_count >= target\.seat_limit - 1/);assert.match(sql,/create or replace function public\.accept_team_invite/);
+ assert.match(sql,/create or replace function public\.get_team_entitlement/);assert.match(sql,/t\.subscription_status in \('active','trialing'\)/);assert.match(sql,/grant execute on function public\.get_team_entitlement\(uuid\) to service_role/i);
 });
 
 test('admin grants migration provides service-role CRUD on every admin dataset',async()=>{
@@ -786,14 +1093,14 @@ test('signup and Google confirmation mail names Elite Quote Flow and stays on th
  assert.doesNotMatch(sent.text, /supabase\.co/);
 });
 
-test('address suggestions come from the worker and free accounts stop at two quotes and two per network', async () => {
+test('address suggestions come from the worker and free accounts stop at five quotes and two per network', async () => {
  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
  const schema = await readFile(new URL('../supabase-schema.sql', import.meta.url), 'utf8');
- assert.match(html, /Up to 2 open quotes/);
+ assert.match(html, /Up to 5 active quotes per month/);
  assert.doesNotMatch(html, /CSV file|ICS file|VCF file/);
- assert.match(app, /const FREE_OPEN_QUOTE_LIMIT = 2/);
- assert.match(app, /Free access is limited to \$\{FREE_OPEN_QUOTE_LIMIT\} quotes/);
+ assert.match(app, /const FREE_MONTHLY_QUOTE_LIMIT = 5/);
+ assert.match(app, /Starter Desk includes \$\{FREE_MONTHLY_QUOTE_LIMIT\} quotes per month/);
  assert.match(app, /split\(\/\\s\+\/\)/);
  assert.match(app, /\/api\/address-suggest/);
  assert.match(app, /\/api\/account-slot/);

@@ -5,6 +5,7 @@ import { onPublicQuoteRequest } from './public-quote.js';
 import { onAnalyticsRequest } from './site-analytics.js';
 import { runScheduled } from './scheduled.js';
 import { onDepositCheckout } from './deposit-checkout.js';
+import { onConnectOnboarding } from './connect-onboarding.js';
 import { onInvoiceCheckout } from './invoice-checkout.js';
 import { onSendQuoteEmail } from './send-quote-email.js';
 import { onSendCustomerMessage } from './send-customer-message.js';
@@ -43,9 +44,19 @@ export default {
     }
     if (url.pathname === '/api/admin' || url.pathname.startsWith('/api/admin/')) return onAdminApi(request, env);
     if (url.pathname === '/api/public-booking') return onPublicBooking(request, env);
-    if (url.pathname === '/landscaping' || url.pathname === '/landscapers') {
+    if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
-      const assetUrl = new URL('/landscaping.html', url.origin);
+      const response = await env.ASSETS.fetch(new Request(new URL(url.pathname, url.origin), { method: 'GET', headers: request.headers }));
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'public, max-age=3600');
+      for (const [name, value] of Object.entries(secureHeaders)) headers.set(name, value);
+      return new Response(request.method === 'HEAD' ? null : response.body, { status: response.status, statusText: response.statusText, headers });
+    }
+    const tradePages = new Set(['landscaping', 'plumbing', 'electrical', 'hvac', 'painting', 'house-cleaning', 'roofing', 'handyman', 'pest-control', 'flooring', 'remodeling', 'pressure-washing', 'pool-service', 'moving', 'auto-detailing', 'window-cleaning', 'building-inspection', 'land-surveying', 'architectural-drafting', 'quantity-surveying', 'structural-engineering', 'interior-design', 'home-staging', 'home-energy-assessment', 'furniture-assembly', 'borehole-drilling', 'water-tank-cleaning', 'water-treatment', 'solar-panel-cleaning', 'ev-charger-installation', 'ev-charger-servicing', 'boiler-servicing', 'gas-appliance-servicing', 'commercial-refrigeration', 'commercial-kitchen-repair', 'fire-extinguisher-service', 'fire-alarm-service', 'fire-sprinkler-service', 'lift-maintenance', 'restaurant-hood-cleaning', 'grease-trap-cleaning', 'commercial-laundry-repair', 'water-damage-restoration', 'mold-remediation', 'asbestos-surveys', 'aluminium-windows', 'glass-glazing', 'false-ceilings', 'interlocking-pavers', 'satellite-installation', 'tv-antenna-installation', 'home-theater-installation', 'fiber-optic-installation', 'sign-fabrication', 'awning-installation', 'tailoring-alterations', 'dry-cleaning-contracts', 'upholstery-repair', 'wedding-photography', 'event-videography', 'event-decoration', 'event-rentals', 'catering', 'printing-embroidery', 'courier-delivery-contracts']);
+    if (url.pathname === '/trades' || url.pathname === '/landscaping' || url.pathname === '/landscapers' || tradePages.has(url.pathname.slice(1))) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
+      const pageName = url.pathname === '/trades' ? 'trades' : (url.pathname === '/landscapers' ? 'landscaping' : url.pathname.slice(1));
+      const assetUrl = new URL(`/${pageName}.html`, url.origin);
       const assetRequest = new Request(assetUrl, { method: 'GET', headers: request.headers });
       const assetResponse = await env.ASSETS.fetch(assetRequest);
       const headers = new Headers(assetResponse.headers);
@@ -69,6 +80,7 @@ export default {
     if (url.pathname === '/api/analytics') return onAnalyticsRequest(request, env);
     if (url.pathname === '/api/support-chat') return onSupportChat(request, env);
     if (url.pathname === '/api/customer-reviews') return onCustomerReview(request, env);
+    if (url.pathname === '/api/connect-onboarding') return onConnectOnboarding(request, env);
     if (url.pathname === '/api/deposit-checkout') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       return onDepositCheckout(request, env);
