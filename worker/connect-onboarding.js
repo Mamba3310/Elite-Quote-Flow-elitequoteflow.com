@@ -4,9 +4,12 @@ const COUNTRIES = new Set(['US', 'CA', 'GB', 'AU', 'NZ', 'IE', 'FR', 'ES', 'PT',
 const STRIPE_VERSION = '2026-11-18.preview';
 
 function stripeFailure(body, fallback) {
-  const message = String(body?.error?.message || '').replace(/\s+/g, ' ').trim();
-  if (!message || /sk_(live|test)|rk_/i.test(message)) return fallback;
-  return message.slice(0, 240);
+  const error = body?.error || {};
+  const message = String(error.message || '').replace(/\s+/g, ' ').trim();
+  const detail = [error.param, error.code].map(value => String(value || '').trim()).filter(Boolean).join(', ');
+  const text = message && detail ? `${message} (${detail})` : message;
+  if (!text || /sk_(live|test)|rk_/i.test(text)) return fallback;
+  return text.slice(0, 240);
 }
 
 export async function onConnectOnboarding(request, env) {
@@ -65,7 +68,6 @@ export async function onConnectOnboarding(request, env) {
     use_case: {
       type: 'account_onboarding',
       account_onboarding: {
-        configurations: ['merchant'],
         collection_options: { fields: 'eventually_due' },
         refresh_url: `${origin}/?payout=refresh`,
         return_url: `${origin}/?payout=return`
