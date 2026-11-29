@@ -175,6 +175,7 @@
   }
 
   function showLanding() {
+    document.body.classList.remove('desk-open');
     landingScreen.hidden = false;
     authScreen.hidden = true;
     appShell.hidden = true;
@@ -185,6 +186,7 @@
   }
 
   function showSignedOut(mode = 'signin') {
+    document.body.classList.remove('desk-open');
     landingScreen.hidden = true;
     appShell.hidden = true;
     authScreen.hidden = false;
@@ -217,6 +219,7 @@
 
   function showRegistration() {
     if (currentUser) return;
+    document.body.classList.remove('desk-open');
     landingScreen.hidden = true;
     authScreen.hidden = false;
     appShell.hidden = true;
@@ -378,6 +381,7 @@
   }
 
   function showSignedIn() {
+    document.body.classList.add('desk-open');
     landingScreen.hidden = true;
     authScreen.hidden = true;
     appShell.hidden = false;
@@ -3293,7 +3297,6 @@
   });
   $('#refresh-bookings').addEventListener('click', loadGrowthFeatures);
   $('#support-launch').addEventListener('click', () => supportDialog.showModal());
-  $('#landing-support-launch')?.addEventListener('click', () => supportDialog.showModal());
   const helpNudge = $('#help-nudge');
   let helpChime;
   const unlockHelpChime = () => {
@@ -3335,6 +3338,11 @@
     playHelpChime();
   }
   window.setTimeout(offerHelpNudge, 30000);
+  if (!landingScreen.hidden) window.setTimeout(offerHelpNudge, 2500);
+  $('#landing-support-launch')?.addEventListener('click', () => {
+    if (helpNudge) helpNudge.hidden = true;
+    supportDialog.showModal();
+  });
   $('#help-nudge-dismiss')?.addEventListener('click', () => { helpNudge.hidden = true; });
   $('#help-nudge-open')?.addEventListener('click', () => { helpNudge.hidden = true; supportDialog.showModal(); });
   $('#support-close').addEventListener('click', () => supportDialog.close());
