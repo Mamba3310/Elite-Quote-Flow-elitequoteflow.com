@@ -124,8 +124,11 @@ export default {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       return createPortalSession({ request, env });
     }
-    const publicQuoteMatch = url.pathname.match(/^\/q\/([^/]+)(?:\/booking)?$/);
-    if (publicQuoteMatch) return onPublicQuoteRequest(request, env, publicQuoteMatch[1]);
+    if (url.pathname === '/sample' || url.pathname === '/demo') {
+      return Response.redirect(new URL('/q/sample', url.origin).toString(), 302);
+    }
+    const publicQuoteMatch = url.pathname.match(/^\/q\/([^/]+)(?:\/(booking|pdf))?$/);
+    if (publicQuoteMatch) return onPublicQuoteRequest(request, env, publicQuoteMatch[1], publicQuoteMatch[2] || '');
     if (url.pathname === '/api/stripe-webhook') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       return receiveStripeWebhook({ request, env });

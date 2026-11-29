@@ -73,3 +73,56 @@ export async function onDepositCheckout(request, env) {
   if (!update.ok) return json({ error: 'Stripe link was created but could not be saved. Retry after checking the quote.' }, 502);
   return json({ url: session.url });
 }
+
+const ACCOUNT_ID = /^acct_[A-Za-z0-9]+$/;
+
+export async function prepareCustomerDepositCheckout(env, request, token, quote) {
+  if (!env.STRIPE_SECRET_KEY?.trim() || !env.SUPABASE_URL?.trim() || !env.SUPABASE_SERVICE_ROLE_KEY?.trim()) return '';
+  if (!quote?.quote_id || !quote?.user_id) return '';
+  const base = env.SUPABASE_URL.trim().replace(/\/$/, '');
+  const key = env.SUPABASE_SERVICE_ROLE_KEY.trim();
+  const profileResponse = await fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(quote.user_id)}&select=stripe_connect_account_id&limit=1`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` }
+  });
+  if (!profileResponse.ok) return '';
+  const [profile] = await profileResponse.json();
+  const connect = String(profile?.stripe_connect_account_id || '').trim();
+  if (!ACCOUNT_ID.test(connect)) return '';
+  let fractionDigits;
+  try { fractionDigits = new Intl.NumberFormat('en', { style: 'currency', currency: quote.currency || 'USD' }).resolvedOptions().maximumFractionDigits; }
+  catch { return ''; }
+  const minor = Math.round(Number(quote.amount) * Number(quote.deposit_percent) / 100 * (10 ** fractionDigits));
+  if (!Number.isSafeInteger(minor) || minor <= 0) return '';
+  const origin = new URL(request.url).origin;
+  const form = new URLSearchParams({
+    mode: 'payment',
+    success_url: `${origin}/q/${token}?deposit=success`,
+    cancel_url: `${origin}/q/${token}`,
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': String(quote.currency || 'USD').toLowerCase(),
+    'line_items[0][price_data][unit_amount]': String(minor),
+    'line_items[0][price_data][product_data][name]': `Deposit: ${quote.service || 'Quote'}`,
+    'metadata[quote_id]': quote.quote_id,
+    'metadata[supabase_user_id]': quote.user_id,
+    'metadata[payment_type]': 'deposit'
+  });
+  if (quote.email) form.set('customer_email', quote.email);
+  const stripeResponse = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Idempotency-Key': `eqf-deposit-${quote.quote_id}-${minor}`,
+      ...directChargeHeaders(connect)
+    },
+    body: form
+  });
+  const session = await readJson(stripeResponse);
+  if (!stripeResponse.ok || !session?.url) return '';
+  await fetch(`${base}/rest/v1/quotes?id=eq.${encodeURIComponent(quote.quote_id)}&user_id=eq.${encodeURIComponent(quote.user_id)}`, {
+    method: 'PATCH',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ stripe_checkout_session_id: session.id, stripe_payment_url: session.url, updated_at: new Date().toISOString() })
+  });
+  return session.url;
+}

@@ -784,6 +784,10 @@
       publicToken: row.public_token || '',
       quoteTerms: row.quote_terms || '',
       expiresAt: row.expires_at || '',
+      jobMedia: Array.isArray(row.job_media) ? row.job_media : [],
+      quoteOptions: Array.isArray(row.quote_options) ? row.quote_options : [],
+      quoteAddons: Array.isArray(row.quote_addons) ? row.quote_addons : [],
+      acceptedSelection: row.accepted_selection || null,
       invoiceNumber: row.invoice_number || '',
       invoiceStatus: row.invoice_status || 'not_invoiced',
       invoiceDueDate: row.invoice_due_date || '',
@@ -970,13 +974,16 @@
     const depositPercent = Number(quote.depositPercent || 0);
     const depositAmount = Math.max(0, Number(quote.amount || 0) * depositPercent / 100);
     const logo = isPro() && profile.companyLogoUrl ? `<img src="${escapeHTML(profile.companyLogoUrl)}" alt="" style="max-height:56px;max-width:180px;object-fit:contain;margin-bottom:10px">` : '';
+    const packages = (quote.quoteOptions || []).map(option => `<div><span>${escapeHTML(option.label)}${option.description ? ` · ${escapeHTML(option.description)}` : ''}</span><strong>${escapeHTML(money(option.amount))}</strong></div>`).join('');
+    const chosen = quote.acceptedSelection?.option?.label ? `<p>Customer chose ${escapeHTML(quote.acceptedSelection.option.label)}.</p>` : '';
+    const mediaNote = (quote.jobMedia || []).length ? `<p class="muted">${quote.jobMedia.length} job photo${quote.jobMedia.length === 1 ? '' : 's'} or video clip on the customer link.</p>` : '';
     const signature = quote.acceptedAt
-      ? `<section class="signature"><h3>Acceptance record</h3><p>Accepted ${escapeHTML(shortDate(quote.acceptedAt))}${quote.acceptedByName ? ` by ${escapeHTML(quote.acceptedByName)}` : ''}.</p></section>`
-      : '';
+      ? `<section class="signature"><h3>Acceptance record</h3><p>Accepted ${escapeHTML(shortDate(quote.acceptedAt))}${quote.acceptedByName ? ` by ${escapeHTML(quote.acceptedByName)}` : ''}.</p>${quote.rejectedReason ? `<p>${escapeHTML(quote.rejectedReason)}</p>` : ''}</section>`
+      : quote.rejectedReason ? `<section class="signature"><h3>Customer note</h3><p>${escapeHTML(quote.rejectedReason)}</p></section>` : '';
     const proposal = window.open('', '_blank', 'width=900,height=900');
     if (!proposal) return showToast('Allow pop-ups to print or save this quote as PDF.');
     proposal.opener = null;
-    proposal.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote · ${escapeHTML(quote.customer)}</title><style>body{max-width:780px;margin:40px auto;padding:28px;color:#172033;font:15px/1.55 Georgia,'Times New Roman',serif}header{display:flex;justify-content:space-between;gap:18px;padding-bottom:18px;border-bottom:3px solid ${brandColor}}.brand strong{display:block;font:700 20px/1.2 'Trebuchet MS',sans-serif;color:${brandColor}}h1{margin:28px 0 4px;font:700 32px/1.15 'Trebuchet MS',sans-serif}.muted{color:#667085}.amount{font:700 34px/1 'Trebuchet MS',sans-serif;color:${brandColor}}table{width:100%;border-collapse:collapse;margin:24px 0}th,td{padding:10px;border-bottom:1px solid #d9dee8;text-align:left}th{font:700 12px/1.2 'Trebuchet MS',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#526074}.totals{width:min(320px,100%);margin-left:auto}.totals div{display:flex;justify-content:space-between;gap:18px;padding:6px 0}.terms,.signature{white-space:pre-wrap;border-top:1px solid #d9dee8;padding-top:18px;margin-top:24px}@media print{body{margin:0 auto;padding:12px}button{display:none}}</style></head><body><header><div class="brand">${logo}<strong>${escapeHTML(profile.businessName || 'Elite Quote Flow')}</strong>${profile.companyAddress ? `<div class="muted">${escapeHTML(profile.companyAddress)}</div>` : ''}${profile.taxId ? `<div class="muted">Tax ID: ${escapeHTML(profile.taxId)}</div>` : ''}</div><div class="muted">Prepared ${escapeHTML(shortDate(quote.createdAt || new Date().toISOString()))}${quote.expiresAt ? `<br>Valid through ${escapeHTML(shortDate(quote.expiresAt))}` : ''}</div></header><h1>Service proposal</h1><p class="muted">Prepared for ${escapeHTML(quote.customer)}</p><h2>${escapeHTML(quote.service)}</h2>${rows ? `<table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>` : ''}<div class="totals"><div><span>Subtotal</span><strong>${escapeHTML(money(subtotal))}</strong></div>${discount ? `<div><span>Discount</span><strong>-${escapeHTML(money(discount))}</strong></div>` : ''}${taxRate ? `<div><span>Tax (${escapeHTML(String(taxRate))}%)</span><strong>${escapeHTML(money(taxAmount))}</strong></div>` : ''}<div><span>Total</span><strong class="amount">${escapeHTML(money(quote.amount))}</strong></div>${depositPercent ? `<div><span>Deposit (${escapeHTML(String(depositPercent))}%)</span><strong>${escapeHTML(money(depositAmount))}</strong></div>` : ''}</div>${quote.quoteTerms ? `<section class="terms"><h3>Scope and terms</h3>${escapeHTML(quote.quoteTerms)}</section>` : ''}${signature}<p class="muted">Prepared with Elite Quote Flow</p><script>window.addEventListener('load',()=>window.print())<\/script></body></html>`);
+    proposal.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote · ${escapeHTML(quote.customer)}</title><style>body{max-width:780px;margin:40px auto;padding:28px;color:#172033;font:15px/1.55 Georgia,'Times New Roman',serif}header{display:flex;justify-content:space-between;gap:18px;padding-bottom:18px;border-bottom:3px solid ${brandColor}}.brand strong{display:block;font:700 20px/1.2 'Trebuchet MS',sans-serif;color:${brandColor}}h1{margin:28px 0 4px;font:700 32px/1.15 'Trebuchet MS',sans-serif}.muted{color:#667085}.amount{font:700 34px/1 'Trebuchet MS',sans-serif;color:${brandColor}}table{width:100%;border-collapse:collapse;margin:24px 0}th,td{padding:10px;border-bottom:1px solid #d9dee8;text-align:left}th{font:700 12px/1.2 'Trebuchet MS',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#526074}.totals{width:min(320px,100%);margin-left:auto}.totals div{display:flex;justify-content:space-between;gap:18px;padding:6px 0}.terms,.signature{white-space:pre-wrap;border-top:1px solid #d9dee8;padding-top:18px;margin-top:24px}@media print{body{margin:0 auto;padding:12px}button{display:none}}</style></head><body><header><div class="brand">${logo}<strong>${escapeHTML(profile.businessName || 'Elite Quote Flow')}</strong>${profile.companyAddress ? `<div class="muted">${escapeHTML(profile.companyAddress)}</div>` : ''}${profile.taxId ? `<div class="muted">Tax ID: ${escapeHTML(profile.taxId)}</div>` : ''}</div><div class="muted">Prepared ${escapeHTML(shortDate(quote.createdAt || new Date().toISOString()))}${quote.expiresAt ? `<br>Valid through ${escapeHTML(shortDate(quote.expiresAt))}` : ''}</div></header><h1>Service proposal</h1><p class="muted">Prepared for ${escapeHTML(quote.customer)}</p><h2>${escapeHTML(quote.service)}</h2>${rows ? `<table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>` : ''}<div class="totals"><div><span>Subtotal</span><strong>${escapeHTML(money(subtotal))}</strong></div>${discount ? `<div><span>Discount</span><strong>-${escapeHTML(money(discount))}</strong></div>` : ''}${taxRate ? `<div><span>Tax (${escapeHTML(String(taxRate))}%)</span><strong>${escapeHTML(money(taxAmount))}</strong></div>` : ''}<div><span>Total</span><strong class="amount">${escapeHTML(money(quote.amount))}</strong></div>${depositPercent ? `<div><span>Deposit (${escapeHTML(String(depositPercent))}%)</span><strong>${escapeHTML(money(depositAmount))}</strong></div>` : ''}</div>${quote.quoteTerms ? `<section class="terms"><h3>Scope and terms</h3>${escapeHTML(quote.quoteTerms)}</section>` : ''}${packages ? `<section class="totals">${packages}</section>` : ''}${chosen}${mediaNote}${signature}<p class="muted">Prepared with Elite Quote Flow</p><script>window.addEventListener('load',()=>window.print())<\/script></body></html>`);
     proposal.document.close();
   }
 
@@ -1017,10 +1024,18 @@
       updated_at: new Date().toISOString(),
       status_changed_at: quote.statusChangedAt || null
     };
-      const query = quote.id.startsWith('local-')
-      ? supabaseClient.from('quotes').insert({ ...payload, user_id: currentUser.id }).select().single()
-      : supabaseClient.from('quotes').update(payload).eq('id', quote.id).select().single();
-    const { data, error } = await query;
+    const experience = {
+      job_media: Array.isArray(quote.jobMedia) ? quote.jobMedia : [],
+      quote_options: Array.isArray(quote.quoteOptions) ? quote.quoteOptions : [],
+      quote_addons: Array.isArray(quote.quoteAddons) ? quote.quoteAddons : []
+    };
+      const writeQuote = body => quote.id.startsWith('local-')
+      ? supabaseClient.from('quotes').insert({ ...body, user_id: currentUser.id }).select().single()
+      : supabaseClient.from('quotes').update(body).eq('id', quote.id).select().single();
+    let { data, error } = await writeQuote({ ...payload, ...experience });
+    if (error && /job_media|quote_options|quote_addons|schema cache|column/i.test(error.message || '')) {
+      ({ data, error } = await writeQuote(payload));
+    }
     if (error) throw error;
     const saved = {
       id: data.id,
@@ -1051,6 +1066,10 @@
       publicToken: data.public_token || '',
       quoteTerms: data.quote_terms || '',
       expiresAt: data.expires_at || '',
+      jobMedia: Array.isArray(data.job_media) ? data.job_media : (quote.jobMedia || []),
+      quoteOptions: Array.isArray(data.quote_options) ? data.quote_options : (quote.quoteOptions || []),
+      quoteAddons: Array.isArray(data.quote_addons) ? data.quote_addons : (quote.quoteAddons || []),
+      acceptedSelection: data.accepted_selection || quote.acceptedSelection || null,
       invoiceNumber: data.invoice_number || '',
       invoiceStatus: data.invoice_status || 'not_invoiced',
       invoiceDueDate: data.invoice_due_date || '',
@@ -1444,7 +1463,7 @@
     const actions = `<div class="row-actions"><button class="row-message" type="button" aria-label="Message ${escapeHTML(quote.customer)}" title="Write an email or text">✎</button>${quote.status === 'sent' ? `<button class="row-email" type="button" aria-label="Send follow-up email to ${escapeHTML(quote.customer)}" title="Send follow-up email" ${quote.email ? '' : 'disabled'}>✉</button>${quote.phone ? `<a class="row-call" href="tel:${escapeHTML(quote.phone.replace(/[^\d+]/g, ''))}" aria-label="Call ${escapeHTML(quote.customer)}" title="Call customer">☎</a>` : ''}` : ''}<button class="row-share-quote" type="button" aria-label="Copy customer quote link for ${escapeHTML(quote.customer)}" title="Copy customer quote link">🔗</button><button class="row-send-quote" type="button" aria-label="Draft quote email to ${escapeHTML(quote.customer)}" title="Draft quote email" ${quote.email ? '' : 'disabled'}>➤</button><button class="row-print-quote" type="button" aria-label="Print proposal for ${escapeHTML(quote.customer)}" title="Print or save as PDF">▤</button><button class="row-edit" type="button" aria-label="Edit quote for ${escapeHTML(quote.customer)}" title="Edit quote">✎</button><button class="row-delete" type="button" aria-label="Delete quote for ${escapeHTML(quote.customer)}" title="Delete quote">×</button></div>`;
     return `<tr data-id="${escapeHTML(quote.id)}">
       <td><div class="customer-cell"><span class="customer-avatar">${escapeHTML(initials(quote.customer))}</span><span><button type="button" class="customer-name customer-history-open" data-customer-history="${escapeHTML(quote.email?.toLowerCase() || quote.customer.toLowerCase())}" aria-label="View history for ${escapeHTML(quote.customer)}">${escapeHTML(quote.customer)}</button>${contact ? `<span class="customer-contact">${contact}</span>` : ''}${referral}${quote.note ? `<span class="customer-note" title="${escapeHTML(quote.note)}">${escapeHTML(quote.note)}</span>` : ''}</span></div></td>
-      <td class="service-cell">${escapeHTML(quote.service)}${quote.lineItems?.length ? `<span class="customer-contact">${quote.lineItems.length} item${quote.lineItems.length === 1 ? '' : 's'}${quote.viewCount ? ` · ${quote.viewCount} view${quote.viewCount === 1 ? '' : 's'}` : ''}</span>` : quote.viewCount ? `<span class="customer-contact">${quote.viewCount} view${quote.viewCount === 1 ? '' : 's'}</span>` : ''}</td>
+      <td class="service-cell">${escapeHTML(quote.service)}${quote.lineItems?.length ? `<span class="customer-contact">${quote.lineItems.length} item${quote.lineItems.length === 1 ? '' : 's'}${quote.viewCount ? ` · ${quote.viewCount} view${quote.viewCount === 1 ? '' : 's'}` : ''}</span>` : quote.viewCount ? `<span class="customer-contact">${quote.viewCount} view${quote.viewCount === 1 ? '' : 's'}</span>` : ''}${quote.acceptedSelection?.option?.label ? `<span class="customer-contact">Chose ${escapeHTML(quote.acceptedSelection.option.label)}</span>` : ''}${quote.rejectedReason ? `<span class="customer-contact">${escapeHTML(quote.rejectedReason)}</span>` : ''}</td>
       <td class="amount-cell">${formatMoney(quote.amount, quote.currency)}</td>
       <td><span class="follow-date ${dateClass}">${escapeHTML(shortDate(quote.followUp))}</span><span class="follow-caption">${escapeHTML(caption)}</span></td>
       <td><select class="status-select status-${escapeHTML(quote.status)}" aria-label="Status for ${escapeHTML(quote.customer)}">${statuses}</select></td>
@@ -1460,7 +1479,7 @@
 
   function render() {
     const query = searchTerm.trim().toLocaleLowerCase();
-    const visible = quotes.filter(quote => matchesFilter(quote) && (!query || `${quote.customer} ${quote.service} ${quote.note || ''} ${quote.email || ''} ${quote.phone || ''} ${quote.referralSource || ''}`.toLocaleLowerCase().includes(query)));
+    const visible = quotes.filter(quote => matchesFilter(quote) && (!query || `${quote.customer} ${quote.service} ${quote.note || ''} ${quote.email || ''} ${quote.phone || ''} ${quote.referralSource || ''} ${quote.rejectedReason || ''}`.toLocaleLowerCase().includes(query)));
     visible.sort((a, b) => {
       if (sortBy === 'amount-desc') return Number(b.amount) - Number(a.amount);
       if (sortBy === 'amount-asc') return Number(a.amount) - Number(b.amount);
@@ -1592,6 +1611,82 @@
     if (target) target.textContent = `Items subtotal: ${formatMoney(subtotal, form.elements.currency.value || 'USD')}`;
   }
 
+  let draftJobMedia = [];
+  function renderJobMedia() {
+    const list = $('#quote-media-list');
+    if (!list) return;
+    list.innerHTML = draftJobMedia.map((item, index) => `<li><span>${escapeHTML(item.kind === 'video' ? 'Video' : 'Photo')}: ${escapeHTML(item.name || 'file')}</span> <button type="button" data-remove-media="${index}">Remove</button></li>`).join('');
+  }
+  function readQuoteFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+      reader.readAsDataURL(file);
+    });
+  }
+  async function addJobMedia(fileList) {
+    for (const file of [...fileList || []]) {
+      const kind = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'photo' : '';
+      if (!kind || (kind === 'photo' && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) || (kind === 'video' && !['video/mp4', 'video/webm'].includes(file.type))) {
+        showToast('Use a JPEG, PNG, or WebP photo, or an MP4/WebM clip.');
+        continue;
+      }
+      const limit = kind === 'video' ? 4 * 1024 * 1024 : Math.floor(1.2 * 1024 * 1024);
+      if (file.size > limit) {
+        showToast(kind === 'video' ? 'Video clips must be 4 MB or smaller.' : 'Each photo must be 1.2 MB or smaller.');
+        continue;
+      }
+      if (kind === 'photo' && draftJobMedia.filter(item => item.kind !== 'video').length >= 4) {
+        showToast('A quote can show up to 4 photos.');
+        continue;
+      }
+      if (kind === 'video') draftJobMedia = draftJobMedia.filter(item => item.kind !== 'video');
+      draftJobMedia.push({ kind, name: file.name.slice(0, 80), type: file.type, src: await readQuoteFile(file) });
+    }
+    renderJobMedia();
+  }
+  function packageOptionsFromForm() {
+    if (!form.elements.optionPriceGood) return [];
+    return [['good', 'Good', 'optionDetailGood', 'optionPriceGood'], ['better', 'Better', 'optionDetailBetter', 'optionPriceBetter'], ['best', 'Best', 'optionDetailBest', 'optionPriceBest']].map(([id, label, detailName, priceName]) => {
+      const amount = Number(form.elements[priceName].value);
+      if (!Number.isFinite(amount) || amount <= 0) return null;
+      return { id, label, description: String(form.elements[detailName].value || '').trim().slice(0, 120), amount: Math.round(amount * 100) / 100 };
+    }).filter(Boolean);
+  }
+  function addonDrafts() {
+    return [...document.querySelectorAll('.quote-addon-row')].map(row => ({ label: row.querySelector('[name="addonLabel"]').value, amount: row.querySelector('[name="addonPrice"]').value }));
+  }
+  function addonsFromEditor() {
+    return addonDrafts().map((addon, index) => {
+      const label = String(addon.label || '').trim().slice(0, 80);
+      const amount = Number(addon.amount);
+      if (!label || !Number.isFinite(amount) || amount < 0) return null;
+      return { id: `addon-${index + 1}`, label, description: '', amount: Math.round(amount * 100) / 100 };
+    }).filter(Boolean);
+  }
+  function renderAddonEditor(addons = []) {
+    const editor = $('#quote-addon-editor');
+    if (!editor) return;
+    editor.innerHTML = addons.map(addon => `<div class="quote-addon-row"><input name="addonLabel" maxlength="80" placeholder="Add-on name" value="${escapeHTML(addon.label || '')}"><input name="addonPrice" type="number" min="0" step="0.01" placeholder="Price" value="${escapeHTML(addon.amount ?? '')}"><button type="button" class="quote-addon-remove" aria-label="Remove add-on">×</button></div>`).join('');
+  }
+  function fillQuoteExperience(quote) {
+    draftJobMedia = Array.isArray(quote?.jobMedia) ? quote.jobMedia.map(item => ({ ...item })) : [];
+    renderJobMedia();
+    const photos = $('#quote-job-photos');
+    const video = $('#quote-job-video');
+    if (photos) photos.value = '';
+    if (video) video.value = '';
+    if (form.elements.optionPriceGood) {
+      const byId = Object.fromEntries((quote?.quoteOptions || []).map(option => [option.id, option]));
+      for (const [id, detailName, priceName] of [['good', 'optionDetailGood', 'optionPriceGood'], ['better', 'optionDetailBetter', 'optionPriceBetter'], ['best', 'optionDetailBest', 'optionPriceBest']]) {
+        form.elements[detailName].value = byId[id]?.description || '';
+        form.elements[priceName].value = byId[id]?.amount ?? '';
+      }
+    }
+    renderAddonEditor(quote?.quoteAddons || []);
+  }
+
   function openDialog(quote = null, presetAmount = null, presetFollowUp = null, importPreset = null) {
     editingId = quote ? quote.id : null;
     form.reset();
@@ -1643,6 +1738,7 @@
     }
     $('#quote-currency-label').textContent = form.elements.currency.value;
     form.elements.amount.step = currencyStep(form.elements.currency.value);
+    fillQuoteExperience(quote);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     setTimeout(() => form.elements.customer.focus(), 30);
@@ -2126,6 +2222,26 @@
     $('#quote-currency-label').textContent = calculatorCurrency;
     form.elements.amount.step = currencyStep(calculatorCurrency);
   });
+  $('#add-quote-addon')?.addEventListener('click', () => {
+    const current = addonDrafts();
+    if (current.length >= 6) return showToast('A quote can include up to 6 add-ons.');
+    current.push({ label: '', amount: '' });
+    renderAddonEditor(current);
+  });
+  $('#quote-addon-editor')?.addEventListener('click', event => {
+    if (!event.target.closest('.quote-addon-remove')) return;
+    const current = addonDrafts();
+    current.splice([...document.querySelectorAll('.quote-addon-row')].indexOf(event.target.closest('.quote-addon-row')), 1);
+    renderAddonEditor(current);
+  });
+  $('#quote-job-photos')?.addEventListener('change', async event => { await addJobMedia(event.target.files); event.target.value = ''; });
+  $('#quote-job-video')?.addEventListener('change', async event => { await addJobMedia(event.target.files); event.target.value = ''; });
+  $('#quote-media-list')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-media]');
+    if (!button) return;
+    draftJobMedia.splice(Number(button.dataset.removeMedia), 1);
+    renderJobMedia();
+  });
   $('#add-quote-line-item').addEventListener('click', () => {
     const current = [...lineItemsContainer.querySelectorAll('.quote-line-item')].map(row => ({ description: row.querySelector('[name="lineDescription"]').value, quantity: row.querySelector('[name="lineQuantity"]').value, unit_price: row.querySelector('[name="lineUnitPrice"]').value }));
     if (current.length >= lineItemLimit()) {
@@ -2181,14 +2297,17 @@
       referralSource: String(data.get('referralSource') || '').trim(),
       note: String(data.get('note') || '').trim(),
       quoteTerms: String(data.get('terms') || '').trim(),
-      expiresAt: String(data.get('expiresAt') || '')
+      expiresAt: String(data.get('expiresAt') || ''),
+      quoteOptions: packageOptionsFromForm(),
+      quoteAddons: addonsFromEditor(),
+      jobMedia: draftJobMedia.map(item => ({ ...item }))
     };
     const emailValid = !values.email || form.elements.email.validity.valid;
     const errors = {
       customer: values.customer ? '' : 'Add the customer name.',
       service: values.service ? '' : 'Add a service description.',
       email: emailValid ? '' : 'Enter a valid email or leave this blank.',
-      amount: values.lineItems.length ? '' : Number.isFinite(values.amount) && values.amount > 0 && values.amount <= 99999999 ? '' : 'Enter a positive total or add at least one priced item.',
+      amount: values.lineItems.length || values.quoteOptions.length ? '' : Number.isFinite(values.amount) && values.amount > 0 && values.amount <= 99999999 ? '' : 'Enter a positive total or add at least one priced item.',
       currency: CURRENCIES.includes(values.currency) ? '' : 'Choose a supported currency.',
       followUp: asDate(values.followUp) ? '' : 'Choose a follow-up date.'
     };
@@ -2219,7 +2338,7 @@
     if (values.lineItems.some(item => !Number.isFinite(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.unit_price) || item.unit_price < 0)) return showToast('Each quote item needs a positive quantity and a valid unit price.');
     values.subtotalAmount = values.lineItems.length ? values.lineItems.reduce((sum, item) => sum + item.total, 0) : values.amount;
     values.amount = Math.max(0, Math.round(((values.subtotalAmount - values.discountAmount) * (1 + values.taxRate / 100) + Number.EPSILON) * 100) / 100);
-    if (values.amount <= 0) return showToast('The total must remain above zero after discount and tax.');
+    if (values.amount <= 0 && !values.quoteOptions.length) return showToast('The total must remain above zero after discount and tax.');
     const previousQuote = editingId ? quotes.find(quote => quote.id === editingId) : null;
     const previousSnapshot = previousQuote ? { ...previousQuote } : null;
     const selectedTemplate = templates.find(template => template.id === $('#quote-template-select').value);
@@ -2237,6 +2356,10 @@
       form.elements.amount.step = currencyStep(values.currency);
       if (!values.quoteTerms) values.quoteTerms = selectedTemplate.terms;
 
+    }
+    if (values.quoteOptions?.length) {
+      const recommended = values.quoteOptions.find(option => option.id === 'better') || values.quoteOptions[0];
+      values.amount = recommended.amount;
     }
     const quote = previousQuote
       ? { ...previousQuote, ...values, updatedAt: new Date().toISOString() }
@@ -2734,7 +2857,11 @@
     window.EliteQuoteFlowMarketing?.funnelEvent('trade_directory_click', { action: link.getAttribute('href') });
   }));
   const walkthrough = $('#product-walkthrough');
-  $('#landing-demo-video').addEventListener('click', () => walkthrough.showModal());
+  $('#landing-demo-video').addEventListener('click', () => {
+    walkthrough.showModal();
+    const root = document.querySelector('#quote-walkthrough');
+    window.QuoteWalkthrough?.mount(root, { videoSrc: root?.dataset.videoSrc || '' });
+  });
   const landingMenu = $('#landing-menu');
   landingMenu?.addEventListener('click', () => {
     const open = landingMenu.closest('.landing-nav').classList.toggle('is-open');
