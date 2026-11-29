@@ -52,6 +52,16 @@ export default {
       for (const [name, value] of Object.entries(secureHeaders)) headers.set(name, value);
       return new Response(request.method === 'HEAD' ? null : response.body, { status: response.status, statusText: response.statusText, headers });
     }
+    const marketingPages = new Map([['/pricing', '/pricing.html'], ['/estimates', '/estimates.html'], ['/follow-up', '/follow-up.html'], ['/payments', '/payments.html'], ['/sample-quote', '/sample-quote.html'], ['/privacy', '/privacy.html'], ['/terms', '/terms.html'], ['/compare/housecall-pro', '/compare/housecall-pro.html'], ['/compare/jobber', '/compare/jobber.html']]);
+    if (marketingPages.has(url.pathname)) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
+      const assetResponse = await env.ASSETS.fetch(new Request(new URL(marketingPages.get(url.pathname), url.origin), { method: 'GET', headers: request.headers }));
+      const headers = new Headers(assetResponse.headers);
+      for (const [name, value] of Object.entries(secureHeaders)) headers.set(name, value);
+      headers.set('Cache-Control', 'public, max-age=300');
+      headers.set('X-Robots-Tag', 'index, follow');
+      return new Response(request.method === 'HEAD' ? null : assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
+    }
     const tradePages = new Set(['landscaping', 'plumbing', 'electrical', 'hvac', 'painting', 'house-cleaning', 'roofing', 'handyman', 'pest-control', 'flooring', 'remodeling', 'pressure-washing', 'pool-service', 'moving', 'auto-detailing', 'window-cleaning', 'building-inspection', 'land-surveying', 'architectural-drafting', 'quantity-surveying', 'structural-engineering', 'interior-design', 'home-staging', 'home-energy-assessment', 'furniture-assembly', 'borehole-drilling', 'water-tank-cleaning', 'water-treatment', 'solar-panel-cleaning', 'ev-charger-installation', 'ev-charger-servicing', 'boiler-servicing', 'gas-appliance-servicing', 'commercial-refrigeration', 'commercial-kitchen-repair', 'fire-extinguisher-service', 'fire-alarm-service', 'fire-sprinkler-service', 'lift-maintenance', 'restaurant-hood-cleaning', 'grease-trap-cleaning', 'commercial-laundry-repair', 'water-damage-restoration', 'mold-remediation', 'asbestos-surveys', 'aluminium-windows', 'glass-glazing', 'false-ceilings', 'interlocking-pavers', 'satellite-installation', 'tv-antenna-installation', 'home-theater-installation', 'fiber-optic-installation', 'sign-fabrication', 'awning-installation', 'tailoring-alterations', 'dry-cleaning-contracts', 'upholstery-repair', 'wedding-photography', 'event-videography', 'event-decoration', 'event-rentals', 'catering', 'printing-embroidery', 'courier-delivery-contracts']);
     if (url.pathname === '/trades' || url.pathname === '/landscaping' || url.pathname === '/landscapers' || tradePages.has(url.pathname.slice(1))) {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -116,15 +126,6 @@ export default {
     }
     if (url.pathname === '/sample' || url.pathname === '/demo') {
       return Response.redirect(new URL('/q/sample', url.origin).toString(), 302);
-    }
-    if (url.pathname === '/privacy' || url.pathname === '/terms') {
-      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
-      const assetResponse = await env.ASSETS.fetch(new Request(new URL(`${url.pathname}.html`, url.origin), { method: 'GET', headers: request.headers }));
-      const headers = new Headers(assetResponse.headers);
-      for (const [name, value] of Object.entries(secureHeaders)) headers.set(name, value);
-      headers.set('Cache-Control', 'public, max-age=300');
-      headers.set('Content-Type', 'text/html; charset=utf-8');
-      return new Response(request.method === 'HEAD' ? null : assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
     }
     const publicQuoteMatch = url.pathname.match(/^\/q\/([^/]+)(?:\/(booking|pdf))?$/);
     if (publicQuoteMatch) return onPublicQuoteRequest(request, env, publicQuoteMatch[1], publicQuoteMatch[2] || '');

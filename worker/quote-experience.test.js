@@ -154,7 +154,7 @@ test('marketing pages link the customer quote, legal pages, and walkthrough slot
   const assets = { fetch: async request => { const pathname = new URL(request.url).pathname; const file = pathname.endsWith('.html') ? pathname : `${pathname}.html`; return new Response(await readFile(new URL(`../public${file}`, import.meta.url), 'utf8'), { headers: { 'Content-Type': 'text/html' } }); } };
   const privacyResponse = await worker.fetch(new Request('https://elitequoteflow.com/privacy'), { ASSETS: assets });
   assert.equal(privacyResponse.status, 200);
-  assert.match(await privacyResponse.text(), /Privacy Policy/);
+  assert.match(await privacyResponse.text(), /DRAFT FOR OWNER REVIEW/);
   const demo = await worker.fetch(new Request('https://elitequoteflow.com/demo'), baseEnv);
   assert.equal(demo.status, 302);
   assert.equal(demo.headers.get('location'), 'https://elitequoteflow.com/q/sample');

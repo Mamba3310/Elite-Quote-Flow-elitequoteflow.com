@@ -1,0 +1,59 @@
+/* Marketing pages. Matches the slate landing without loading the desk app. */
+.site-screen{background:#e7eef4;color:#122033}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(1180px,calc(100% - 32px));margin:0 auto;padding:16px 0}
+.site-nav .brand{display:flex;align-items:center;gap:10px;color:#102033;text-decoration:none}
+.site-nav .brand-name{color:#102033;font-weight:800;letter-spacing:.02em}
+.site-nav .brand-name small{display:block;color:#8a6a22;font-size:10px;letter-spacing:.14em}
+.site-nav-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 14px}
+.site-nav-links a{color:#1c2838;font-size:14px;font-weight:700;text-decoration:none}
+.site-nav-links .button{color:#fff}
+.site-hero{width:min(1180px,calc(100% - 32px));margin:12px auto 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:28px;align-items:center}
+.site-hero h1,.site-narrow h1{margin:8px 0 12px;color:#102033;font:800 clamp(36px,5vw,60px)/1.05 Manrope,var(--display),sans-serif;letter-spacing:-1.6px}
+.site-kicker{margin:0;color:#1d4f91;font-size:12px;font-weight:800;letter-spacing:.14em}
+.site-lead{margin:0;color:#243244;font-size:18px;line-height:1.6}
+.site-hero img{width:100%;height:420px;object-fit:cover;border-radius:24px}
+.site-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.site-wrap{width:min(1180px,calc(100% - 32px));margin:28px auto}
+.site-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.site-grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.site-card,.site-quote{background:#fff;border:1px solid #c5d3e0;border-radius:20px;padding:22px}
+.site-grid>.site-card{display:flex;flex-direction:column;height:100%}
+.site-grid>.site-card .button{margin-top:auto;align-self:flex-start}
+.site-card h2,.site-card h3,.site-quote h2{margin:0 0 8px;color:#102033}
+.site-card p,.site-quote p, .site-prose p{color:#1c2838;font-size:16px;line-height:1.65}
+.site-card ul,.site-prose ul{margin:8px 0 0;padding-left:18px;color:#1c2838;font-size:16px;line-height:1.6}
+.site-quote{border-top:7px solid #12324a}
+.site-quote-frame{display:block;width:100%;height:720px;margin:16px 0;border:0;border-radius:16px;background:#f4f6fa}
+.site-quote table{width:100%;border-collapse:collapse;margin:12px 0}
+.site-quote td{padding:10px 0;border-bottom:1px solid #e3ebf3;color:#1c2838}
+.site-quote td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.site-total{display:flex;justify-content:space-between;margin-top:12px;color:#102033;font-size:18px;font-weight:800}
+.site-note{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f7fafc;color:#1c2838}
+.site-band{margin-top:36px;padding:48px 16px;background:#102033;color:#f7f4ee}
+.site-band .site-wrap{margin:0 auto}
+.site-band h2,.site-band p{color:#f7f4ee}
+.site-band a{color:#f0d48a}
+.site-footer{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:28px 0 48px;color:#3d4c5f}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:14px}
+.site-footer a{color:#1d4f91;font-weight:700;text-decoration:none}
+.site-narrow{width:min(820px,calc(100% - 32px));margin:24px auto 48px}
+.site-prose h2{margin:28px 0 8px;color:#102033;font-size:28px}
+.site-compare{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}
+.site-compare th,.site-compare td{padding:14px 16px;border-bottom:1px solid #e3ebf3;text-align:left;vertical-align:top;color:#1c2838}
+.site-compare th{background:#102033;color:#f7f4ee}
+.site-sample-actions{display:flex;gap:10px;margin-top:16px}
+.trade-directory-heading{display:flex;justify-content:space-between;gap:16px;align-items:end;margin-bottom:16px}
+.landing-screen .trade-directory-heading h2{margin:0;color:#102033;font-size:clamp(28px,3vw,40px);letter-spacing:-.6px}
+.trade-directory-heading label{display:grid;gap:6px;color:#1c2838;font-size:13px;font-weight:800}
+.trade-directory-heading input{min-height:44px;min-width:220px;padding:8px 12px;border:1px solid #c5d3e0;border-radius:12px;background:#fff;color:#102033}
+.trade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trade-grid a{display:grid;gap:4px;padding:14px 16px;border:1px solid #c5d3e0;border-radius:16px;background:#fff;color:#102033;text-decoration:none}
+.trade-grid span{color:#3d4c5f;font-size:13px}
+.landing-site-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;width:min(920px,100%)}
+.landing-site-links a{color:#1d4f91;font-weight:800;text-decoration:none}
+.site-sample-actions button{min-height:44px}
+@media(max-width:900px){
+  .site-hero,.site-grid,.site-grid-2,.trade-grid{grid-template-columns:1fr}
+  .site-hero img{height:280px}
+  .site-nav{align-items:flex-start;flex-direction:column}
+}
