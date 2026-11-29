@@ -35,7 +35,7 @@ const PRESETS = {
     address: '120 Market Street, Austin, TX',
     phone: '(512) 555-0148',
     color: '#426DDE',
-    terms: 'Includes the inspection listed in the option you choose, a written finding, and standard disposal. Work is scheduled after the deposit. This sample quote does not hire Northwind HVAC.',
+    terms: 'Includes the inspection listed in the option you choose, a written finding, and standard disposal. Work is scheduled after the deposit.',
     addons: [{ id: 'priority', label: 'Priority scheduling', description: 'First open weekday', amount: 45 }],
     options: [
       option('good', 'Good', 'Inspection and tune-up', 165, [['System inspection and tune-up', 165]]),
