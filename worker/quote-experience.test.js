@@ -141,7 +141,13 @@ test('marketing pages link the customer quote, legal pages, and walkthrough slot
   assert.match(html, /href="\/q\/sample">Try a customer quote/);
   assert.match(html, /Approve &amp; pay deposit/);
   assert.match(html, /Deposit \$63\.00/);
-  assert.match(html, /id="quote-walkthrough" data-video-src=""/);
+  assert.match(html, /id="quote-walkthrough" data-video-src="\/media\/elite-quote-flow-walkthrough\.mp4"/);
+  assert.match(html, /data-video-webm="\/media\/elite-quote-flow-walkthrough\.webm"/);
+  assert.match(html, /poster="\/media\/elite-quote-flow-walkthrough-poster\.jpg"/);
+  assert.match(html, /<source src="\/media\/elite-quote-flow-walkthrough\.webm" type="video\/webm"><source src="\/media\/elite-quote-flow-walkthrough\.mp4" type="video\/mp4">/);
+  assert.match(walkthrough, /type: 'video\/webm'/);
+  assert.match(walkthrough, /playsInline/);
+  assert.match(walkthrough, /muted = false/);
   assert.match(html, /property="og:image"/);
   assert.match(html, /href="\/privacy">Privacy Policy/);
   assert.match(html, /href="\/terms">Terms of Use/);
