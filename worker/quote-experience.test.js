@@ -165,10 +165,11 @@ test('marketing pages link the customer quote, legal pages, and walkthrough slot
   assert.match(html, /href="\/q\/sample">Try a customer quote/);
   assert.match(html, /Approve &amp; pay deposit/);
   assert.match(html, /Deposit \$63\.00/);
-  assert.match(html, /id="quote-walkthrough" data-video-src="\/media\/elite-quote-flow-walkthrough\.mp4"/);
-  assert.match(html, /data-video-webm="\/media\/elite-quote-flow-walkthrough\.webm"/);
+  assert.match(html, /id="quote-walkthrough" data-video-src="\/media\/elitequoteflow-branded-enhanced-60sec\.mp4"/);
+
   assert.match(html, /poster="\/media\/elite-quote-flow-walkthrough-poster\.jpg"/);
-  assert.match(html, /<source src="\/media\/elite-quote-flow-walkthrough\.webm" type="video\/webm"><source src="\/media\/elite-quote-flow-walkthrough\.mp4" type="video\/mp4">/);
+  assert.match(html, /<source src="\/media\/elitequoteflow-branded-enhanced-60sec\.mp4" type="video\/mp4">/);
+  assert.equal((await readFile(new URL('../public/media/elitequoteflow-branded-enhanced-60sec.mp4', import.meta.url))).byteLength, 1902839);
   assert.match(walkthrough, /type: 'video\/webm'/);
   assert.match(walkthrough, /playsInline/);
   assert.match(walkthrough, /muted = false/);
