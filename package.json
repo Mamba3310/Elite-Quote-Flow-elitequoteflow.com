@@ -8,6 +8,8 @@
     "deploy:staging": "wrangler deploy --env staging",
     "check": "wrangler deploy --dry-run",
     "check:staging": "wrangler deploy --env staging --dry-run",
+    "version-assets": "node scripts/version-assets.js",
+    "check:asset-versions": "node scripts/version-assets.js --check",
     "tail": "wrangler tail",
     "test": "node --test"
   },

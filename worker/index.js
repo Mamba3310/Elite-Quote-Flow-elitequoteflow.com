@@ -136,6 +136,11 @@ export default {
     const assetResponse = await env.ASSETS.fetch(request);
     const headers = new Headers(assetResponse.headers);
     for (const [name, value] of Object.entries(secureHeaders)) headers.set(name, value);
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    } else if (/\.(?:css|js)$/.test(url.pathname) && /^[0-9a-f]{12}$/i.test(url.searchParams.get('v') || '')) {
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    }
     return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
   }
 };

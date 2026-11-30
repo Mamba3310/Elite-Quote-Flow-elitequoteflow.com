@@ -123,7 +123,7 @@ test('language switch sits beside cloud sync and offers supported interface lang
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const i18n=await readFile(new URL('../public/i18n.js',import.meta.url),'utf8');
  const top=html.slice(html.indexOf('class="topbar"'), html.indexOf('class="page-content"'));
  assert.ok(top.indexOf('class="cloud-sync"')>=0 && top.indexOf('class="cloud-sync"')<top.indexOf('class="language-switch"') && top.indexOf('class="language-switch"')<top.indexOf('id="header-profile-button"'));
- assert.match(html,/src="i18n.js"/);assert.match(i18n,/Français/);assert.match(i18n,/Español/);assert.match(i18n,/Português/);assert.doesNotMatch(i18n,/Yorùbá|\['yo'/);assert.match(i18n,/中文/);assert.match(i18n,/登录/);assert.match(i18n,/const LANGUAGES = \[[\s\S]*?\['zh', '中文', 'cn'\]/);assert.doesNotMatch(i18n,/Yorùbá|Sinmisola|ng\.svg|\['yo'/);assert.doesNotMatch(i18n,/Yorùbá|\['yo'|current !== 'yo'|ng\.svg/);assert.match(html,/flags\/us\.svg|language-switch/);assert.match(i18n,/flags\/\$\{flag\}\.svg/);
+ assert.match(html,/src="i18n\.js(?:\?v=(?:__BUILD_SHA__|[0-9a-f]{12}))?"/);assert.match(i18n,/Français/);assert.match(i18n,/Español/);assert.match(i18n,/Português/);assert.doesNotMatch(i18n,/Yorùbá|\['yo'/);assert.match(i18n,/中文/);assert.match(i18n,/登录/);assert.match(i18n,/const LANGUAGES = \[[\s\S]*?\['zh', '中文', 'cn'\]/);assert.doesNotMatch(i18n,/Yorùbá|Sinmisola|ng\.svg|\['yo'/);assert.doesNotMatch(i18n,/Yorùbá|\['yo'|current !== 'yo'|ng\.svg/);assert.match(html,/flags\/us\.svg|language-switch/);assert.match(i18n,/flags\/\$\{flag\}\.svg/);
 });
 
 test('calculator currency control offers supported currencies and updates results and estimate currency',async()=>{
@@ -211,7 +211,7 @@ test('marketing routes serve all generated trade pages and crawl files',async()=
 
 test('review rendering is decoupled from dashboard startup',async()=>{
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');const reviews=await readFile(new URL('../public/reviews.js',import.meta.url),'utf8');
- assert.match(html,/defer src="reviews\.js"/);assert.match(reviews,/fetch\('\/api\/customer-reviews'/);assert.match(reviews,/Try loading reviews again/);assert.match(reviews,/fetch\('\/api\/customer-reviews'/);assert.doesNotMatch(reviews,/landing-review-count|real customer review/);assert.doesNotMatch(app,/async function loadPublishedCustomerReviews/);
+ assert.match(html,/defer src="reviews\.js(?:\?v=(?:__BUILD_SHA__|[0-9a-f]{12}))?"/);assert.match(reviews,/fetch\('\/api\/customer-reviews'/);assert.match(reviews,/Try loading reviews again/);assert.match(reviews,/fetch\('\/api\/customer-reviews'/);assert.doesNotMatch(reviews,/landing-review-count|real customer review/);assert.doesNotMatch(app,/async function loadPublishedCustomerReviews/);
 });
 
 test('marketing funnel events are restricted to aggregate owner analytics',async()=>{

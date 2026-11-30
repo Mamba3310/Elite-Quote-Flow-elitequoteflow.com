@@ -9,6 +9,17 @@ import { sampleQuote } from './quote-page.js';
 const baseEnv = { SUPABASE_URL: 'https://supabase.example', SUPABASE_ANON_KEY: 'public-key', SUPABASE_SERVICE_ROLE_KEY: 'service-role', STRIPE_SECRET_KEY: 'sk_test_x' };
 const jsonRequest = (url, body, method = 'POST') => new Request(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
+test('homepage revalidates while versioned local JS and CSS can be cached immutably', async () => {
+  const assetHeaders = { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=60' };
+  const env = { ASSETS: { fetch: async () => new Response('asset', { headers: assetHeaders }) } };
+  const homepage = await worker.fetch(new Request('https://elitequoteflow.com/'), env);
+  assert.match(homepage.headers.get('cache-control'), /max-age=0, must-revalidate/);
+  const versionedCss = await worker.fetch(new Request('https://elitequoteflow.com/styles.css?v=0123456789ab'), env);
+  assert.match(versionedCss.headers.get('cache-control'), /max-age=31536000, immutable/);
+  const unversionedCss = await worker.fetch(new Request('https://elitequoteflow.com/styles.css'), env);
+  assert.equal(unversionedCss.headers.get('cache-control'), 'public, max-age=60');
+});
+
 test('sample quote is interactive, branded, and does not call the database', async () => {
   let called = false;
   const original = globalThis.fetch;
@@ -136,6 +147,8 @@ test('marketing pages link the customer quote, legal pages, and walkthrough slot
   const privacy = await readFile(new URL('../public/privacy.html', import.meta.url), 'utf8');
   const terms = await readFile(new URL('../public/terms.html', import.meta.url), 'utf8');
   const walkthrough = await readFile(new URL('../public/quote-walkthrough.js', import.meta.url), 'utf8');
+  assert.match(html, /styles\.css\?v=(?:__BUILD_SHA__|[0-9a-f]{12})/);
+  assert.match(html, /app\.js\?v=(?:__BUILD_SHA__|[0-9a-f]{12})/);
   assert.match(html, /Your customer opens one link\. No account required\./);
   assert.match(html, /Stripe deposits are on Solo Pro/);
   assert.match(html, /href="\/q\/sample">Try a customer quote/);
