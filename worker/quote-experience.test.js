@@ -148,6 +148,12 @@ test('marketing pages link the customer quote, legal pages, and walkthrough slot
   const terms = await readFile(new URL('../public/terms.html', import.meta.url), 'utf8');
   const walkthrough = await readFile(new URL('../public/quote-walkthrough.js', import.meta.url), 'utf8');
   assert.match(html, /styles\.css\?v=(?:__BUILD_SHA__|[0-9a-f]{12})/);
+  assert.match(html, /hero-workflow-decor/);
+  assert.match(html, /hero-flow-quote/);
+  assert.match(html, /hero-flow-followup/);
+  assert.match(html, /hero-workflow\.css\?v=(?:__BUILD_SHA__|[0-9a-f]{12})/);
+  assert.match(await readFile(new URL('../public/hero-workflow.css', import.meta.url), 'utf8'), /prefers-reduced-motion: reduce/);
+  assert.match(await readFile(new URL('../public/hero-workflow.css', import.meta.url), 'utf8'), /min-width: 1500px/);
   assert.match(html, /app\.js\?v=(?:__BUILD_SHA__|[0-9a-f]{12})/);
   assert.match(html, /Your customer opens one link\. No account required\./);
   assert.match(html, /Stripe deposits are on Solo Pro/);

@@ -1,0 +1,29 @@
+/* Decorative quote workflow in the wide-screen margins around the landing hero. */
+@media (min-width: 1500px) {
+  .landing-screen .landing-hero { position: relative; isolation: isolate; }
+  .hero-workflow-decor { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+  .hero-workflow-route { position: absolute; inset: 22% 0 10%; width: 100%; height: 68%; overflow: visible; }
+  .hero-workflow-route path { fill: none; stroke: #173b5b; stroke-width: 2; stroke-dasharray: 4 12; stroke-linecap: round; opacity: .38; }
+  .hero-flow-card { position: absolute; display: grid; gap: 9px; width: clamp(190px, 15vw, 245px); padding: 17px 18px; border: 1px solid #b9cada; border-radius: 15px; background: #ffffffd9; box-shadow: 0 14px 36px #10203313; opacity: 0; backdrop-filter: blur(5px); animation: hero-flow-enter 1s cubic-bezier(.2,.75,.25,1) forwards, hero-flow-float 7s ease-in-out 1s infinite; }
+  .hero-flow-quote { left: max(20px, calc((100vw - 1560px)/2)); top: 27%; animation-delay: .2s, 1.2s; }
+  .hero-flow-followup { right: max(20px, calc((100vw - 1560px)/2)); top: 43%; animation-delay: .65s, 1.65s; }
+  .hero-flow-card-top { display: flex; align-items: center; gap: 7px; color: #52667c; font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+  .hero-flow-card-top i { width: 7px; height: 7px; border-radius: 50%; background: #d8a845; box-shadow: 0 0 0 3px #d8a84522; }
+  .hero-flow-followup .hero-flow-card-top i { background: #37866b; box-shadow: 0 0 0 3px #37866b22; }
+  .hero-flow-card > strong { color: #172b40; font: 750 15px/1.2 var(--display); }
+  .hero-flow-card > small { color: #607086; font-size: 11px; }
+  .hero-flow-status { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: #5b6d80; font-size: 9px; font-weight: 750; }
+  .hero-flow-status::before { width: 6px; height: 6px; border-radius: 50%; background: #d7a844; content: ''; }
+  .hero-flow-approved { color: #287454; }
+  .hero-flow-approved::before { display: none; }
+  .hero-flow-approved b { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #e2f2e9; color: #287454; font-size: 10px; }
+  @keyframes hero-flow-enter { from { transform: translateY(13px) scale(.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  @keyframes hero-flow-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+}
+@media (max-width: 1499px) {
+  .hero-workflow-decor { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-flow-card { animation: none; transform: none; translate: none; opacity: 1; }
+  .hero-workflow-route path { stroke-dasharray: none; }
+}
