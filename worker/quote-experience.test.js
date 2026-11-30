@@ -156,6 +156,9 @@ test('marketing pages link the customer quote, legal pages, and walkthrough slot
   assert.match(heroWorkflow, /prefers-reduced-motion: reduce/);
   assert.match(heroWorkflow, /\.auth-screen[\s\S]*min-width: 1100px/);
   assert.match(heroWorkflow, /\.auth-screen \.hero-workflow-decor \{ display: none; \}/);
+  assert.match(heroWorkflow, /hero-flow-quote[^\n]+top: 50%/);
+  assert.match(heroWorkflow, /hero-flow-followup[^\n]+top: 50%/);
+  assert.match(heroWorkflow, /hero-flow-float-center/);
   assert.match(html, /app\.js\?v=(?:__BUILD_SHA__|[0-9a-f]{12})/);
   assert.match(html, /Your customer opens one link\. No account required\./);
   assert.match(html, /Stripe deposits are on Solo Pro/);
