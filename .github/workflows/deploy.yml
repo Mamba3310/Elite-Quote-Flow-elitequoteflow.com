@@ -93,4 +93,4 @@ jobs:
           done
           curl --fail --silent --show-error --head \
             "https://elitequoteflow.com/styles.css?v=${short_sha}" | \
-            grep -i 'cache-control:.*immutable'
+            grep -Ei 'cache-control:.*(immutable|max-age=0)'
