@@ -10,6 +10,22 @@
 .page-content>*{grid-column:2;min-width:0}.page-content>.desk-rail{grid-column:1;grid-row:1 / span 40;position:sticky;top:94px;align-self:stretch;display:flex;flex-direction:column;gap:18px;min-height:calc(100vh - 118px);max-height:calc(100vh - 118px);overflow:auto;padding:22px 18px 18px;border:1px solid #2c384c;border-radius:16px;background:#121722}.page-content .metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.desk-rail h2{margin:4px 0 12px;font:700 22px/1.2 var(--display);letter-spacing:-.4px}.free-rail{padding-bottom:16px;border-bottom:1px solid #2a4a38}.free-rail .eyebrow{color:#8ee0b0}.free-tile{border-color:#2f6b4a;background:#14261c}.free-tile:hover{border-color:#8ee0b0;background:#183528}.pro-grid{display:grid;gap:8px;flex:1;grid-auto-rows:1fr}.pro-tile{min-height:56px;display:flex;align-items:center;gap:12px;width:100%;padding:0 16px;border:1px solid #314058;border-radius:12px;background:#182033;color:#e8eef8;font-size:16px;font-weight:600;text-align:left}.pro-tile:hover{border-color:#6d86b8;background:#1d2942}.pro-tile .pro-badge{margin-left:auto}.pro-tile.is-locked .pro-badge{background:#3a2a14;color:#f1bd63}@media(max-width:1180px){.page-content{grid-template-columns:1fr}.page-content>*{grid-column:1;grid-row:auto;position:static;order:4}.page-content>.takeout-bar{order:1}.page-content>.welcome-row{order:2}.page-content>.desk-rail{order:3;position:static;min-height:0;max-height:none;overflow:visible}.page-content .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pro-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}.pro-tile{min-height:56px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
+/* Keep the walkthrough summary visually attached to its video. */
+.walkthrough-video-wrap{width:100%;margin:.75rem 0 0;overflow:hidden;border:1px solid #273247;border-radius:16px 16px 0 0;background:#05070b}
+.walkthrough-video{display:block;width:100%;max-height:min(48vh,520px);aspect-ratio:16/9;background:#05070b;object-fit:contain}
+.walkthrough-details{padding:14px 16px 15px;border:1px solid #273247;border-top:0;border-radius:0 0 16px 16px;background:linear-gradient(145deg,#141c2b,#10151f)}
+.walkthrough-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.walkthrough-steps article{display:grid;grid-template-columns:30px minmax(0,1fr);align-content:start;gap:9px;min-width:0;padding:3px 13px}
+.walkthrough-steps article:first-child{padding-left:0}
+.walkthrough-steps article+article{border-left:1px solid #30394a}
+.walkthrough-step-number{display:grid;place-items:center;width:28px;height:28px;border:1px solid #40577f;border-radius:9px;background:#1a2741;color:#a9beff;font:800 10px var(--display)}
+.walkthrough-steps article strong{display:block;margin:0 0 3px;color:#9db5f4;font-size:9px;font-weight:800;letter-spacing:.65px;text-transform:uppercase}
+.walkthrough-steps article h3{margin:0;color:#edf2fa;font:700 11px/1.4 var(--display)}
+.walkthrough-steps article p{margin:4px 0 0;color:#9aa6b8;font-size:9px;line-height:1.5}
+#walkthrough-start{min-height:39px;margin-top:13px;padding-inline:15px;font-size:11px}
+#walkthrough-start span{font-size:14px}
+@media(max-width:600px){.walkthrough-video{max-height:38vh}.walkthrough-details{padding:10px 12px 12px}.walkthrough-steps{grid-template-columns:1fr}.walkthrough-steps article,.walkthrough-steps article:first-child{grid-template-columns:28px minmax(0,1fr);gap:9px;padding:9px 0}.walkthrough-steps article+article{border-top:1px solid #30394a;border-left:0}.walkthrough-steps article h3{font-size:12px}.walkthrough-steps article p{margin-top:2px}#walkthrough-start{width:100%;margin-top:10px}}
+
 
 .google-signin-button{width:100%;min-height:42px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:17px;border:1px solid #30394a;border-radius:6px;background:#f8f9fa;color:#202124;font:600 11px var(--sans);cursor:pointer}.google-signin-button:hover{background:#fff;border-color:#7c9be6}.google-signin-button:disabled{opacity:.65;cursor:wait}.google-g{font:700 16px Arial,sans-serif;color:#4285f4}.auth-divider{display:flex;align-items:center;gap:12px;margin:17px 0;color:#8994a6;font-size:9px}.auth-divider::before,.auth-divider::after{height:1px;flex:1;background:#293244;content:''}.auth-divider[hidden],.google-signin-button[hidden]{display:none}
 
